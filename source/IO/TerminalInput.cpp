@@ -6,6 +6,8 @@
 #include "../third_party/linenoise-ng/linenoise.h"
 #endif
 
+namespace hsl {
+
 bool TerminalInput::ReadLine(std::string& line, const char* prompt) {
 #ifdef USING_LINENOISE
 	char* read = linenoise(prompt);
@@ -64,4 +66,6 @@ std::string TerminalInput::GetLine(const char* prompt) {
 #endif
 
 	return read;
+}
+
 }

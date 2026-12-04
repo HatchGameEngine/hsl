@@ -3,7 +3,8 @@
 #include <HSL/VMThread.h>
 
 #ifdef HSL_VM
-namespace HSLStdLib {
+namespace hsl {
+namespace stdlib {
 /***
  * Number.ToString
  * \desc Converts a number to a string.
@@ -81,5 +82,6 @@ VMValue Number_AsDecimal(int argCount, VMValue* args, VMThread* thread) {
 	thread->CheckArgCount(argCount, 1);
 	return DECIMAL_VAL(thread->GetDecimal(args, 0));
 }
-};
+}
+}
 #endif

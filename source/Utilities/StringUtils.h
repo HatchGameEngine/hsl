@@ -7,6 +7,8 @@
 #include <string>
 #include <vector>
 
+namespace hsl {
+
 class StringUtils {
 public:
 	static char* Create(void* src, size_t length);
@@ -28,5 +30,7 @@ public:
 	static std::string FromCodepoint(Uint32 codepoint);
 	static std::string FromCodepoints(std::vector<Uint32> codepoints);
 };
+
+}
 
 #endif /* UTILITIES_STRINGUTILS_H */

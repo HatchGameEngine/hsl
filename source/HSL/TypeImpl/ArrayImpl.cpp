@@ -3,6 +3,8 @@
 #include <HSL/TypeImpl/TypeImpl.h>
 #include <HSL/Value.h>
 
+namespace hsl {
+
 /***
 * \class Array
 * \desc A resizable list of values.
@@ -435,3 +437,5 @@ VMValue ArrayImpl::VM_IteratorValue(int argCount, VMValue* args, VMThread* threa
 	return (*array->Values)[index];
 }
 #endif
+
+}

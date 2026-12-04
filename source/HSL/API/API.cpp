@@ -5,6 +5,8 @@
 #include <Utilities/Log.h>
 #include <Hashing/Murmur.h>
 
+using namespace hsl;
+
 const char* hsl_get_version() {
 	return GetVersionText();
 }

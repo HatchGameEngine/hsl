@@ -3,6 +3,8 @@
 #include <HSL/Value.h>
 #include <HSL/ValuePrinter.h>
 
+namespace hsl {
+
 Uint32 Value::Hash(VMValue value) {
 	switch (value.Type) {
 	case VAL_NULL:
@@ -272,4 +274,6 @@ VMValue Value::Delink(VMValue val) {
 	}
 
 	return val;
+}
+
 }

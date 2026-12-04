@@ -25,6 +25,8 @@
 #define USING_VM_DISPATCH_TABLE
 #endif
 
+namespace hsl {
+
 // Locks are only in 3 places:
 // Heap, which contains object memory and globals
 // Bytecode area, which contains function bytecode
@@ -4022,4 +4024,6 @@ ObjStream* VMThread::GetStream(VMValue* args, int index) {
 		Manager->Unlock();
 	}
 	return value;
+}
+
 }

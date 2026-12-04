@@ -4,6 +4,8 @@
 #include <HSL/Types.h>
 #include <HSL/TypeImpl/TypeImpl.h>
 
+namespace hsl {
+
 class ScriptManager;
 
 class StringImpl : public TypeImpl {
@@ -37,5 +39,7 @@ public:
 	static VMValue VM_FromCodepoints(int argCount, VMValue* args, VMThread* thread);
 #endif
 };
+
+}
 
 #endif /* HSL_TYPEIMPL_STRINGIMPL_H */

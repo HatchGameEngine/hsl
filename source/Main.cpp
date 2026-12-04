@@ -49,7 +49,11 @@
 
 #ifndef HSL_LIBRARY
 #include <stdexcept>
+#endif
 
+namespace hsl {
+
+#ifndef HSL_LIBRARY
 ScriptManager* GlobalScriptManager = nullptr;
 #endif
 
@@ -649,7 +653,7 @@ int InterpretArguments(int argc, char* args[]) {
 	return 0;
 }
 
-int HSLMain(int argc, char* args[]) {
+int Main(int argc, char* args[]) {
 	if (argc < 2) {
 #ifndef HSL_STANDALONE_REPL
 		PrintHelp();
@@ -723,3 +727,5 @@ int HSLMain(int argc, char* args[]) {
 	return result;
 }
 #endif
+
+}

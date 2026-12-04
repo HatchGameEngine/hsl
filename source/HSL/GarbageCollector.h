@@ -5,6 +5,8 @@
 
 #include <set>
 
+namespace hsl {
+
 class ScriptManager;
 
 class GarbageCollector {
@@ -24,5 +26,7 @@ public:
 	void GrayObject(void* obj);
 	void GrayHashMap(void* pointer);
 };
+
+}
 
 #endif /* HSL_GARBAGECOLLECTOR_H */

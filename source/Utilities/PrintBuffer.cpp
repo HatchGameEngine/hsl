@@ -5,6 +5,8 @@
 #include <cstdio>
 #include <cstring>
 
+namespace hsl {
+
 int buffer_printf(PrintBuffer* printBuffer, const char* format, ...) {
 	va_list args;
 	va_list argsCopy;
@@ -94,4 +96,6 @@ int buffer_write(PrintBuffer* printBuffer, char chr) {
 	printBuffer->WriteIndex++;
 
 	return 1;
+}
+
 }

@@ -11,6 +11,8 @@
 		printf(__VA_ARGS__); \
 	}
 
+namespace hsl {
+
 int BytecodeDebugger::HashInstruction(uint8_t opcode, Chunk* chunk, int offset) {
 	uint32_t hash = *(uint32_t*)&chunk->Code[offset + 1];
 	DEBUGGER_LOG("%-16s #%08X", Bytecode::OpcodeNames[opcode], hash);
@@ -283,4 +285,6 @@ BytecodeDebugger::~BytecodeDebugger() {
 		Tokens->Clear();
 		delete Tokens;
 	}
+}
+
 }

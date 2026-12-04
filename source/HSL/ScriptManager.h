@@ -29,6 +29,8 @@
 #include <SDL2/SDL.h>
 #endif
 
+namespace hsl {
+
 #define OBJECTS_DIR_NAME "Objects/"
 
 #define MAX_VM_THREADS 8
@@ -221,5 +223,7 @@ public:
 	VMValue CastValueAsString(VMValue v);
 	VMValue ConcatenateValues(VMValue va, VMValue vb);
 };
+
+}
 
 #endif /* HSL_SCRIPTMANAGER_H */

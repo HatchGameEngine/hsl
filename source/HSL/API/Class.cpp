@@ -2,6 +2,8 @@
 #include <HSL/API.h>
 #include <HSL/ScriptManager.h>
 
+using namespace hsl;
+
 hsl_Object* hsl_class_new(hsl_Context* context, const char* name) {
 	ScriptManager* manager = (ScriptManager*)context;
 	if (!manager || !name) {

@@ -8,6 +8,8 @@
 #include <Utilities/Clock.h>
 #endif
 
+namespace hsl {
+
 GarbageCollector::GarbageCollector(ScriptManager* manager) {
 	Manager = manager;
 	NextGC = 0x100000;
@@ -234,4 +236,6 @@ void GarbageCollector::BlackenObject(Obj* object) {
 		// No references
 		break;
 	}
+}
+
 }

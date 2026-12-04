@@ -12,6 +12,8 @@
 #include <cstdarg>
 #include <stack>
 
+namespace hsl {
+
 Parser Compiler::parser;
 Scanner Compiler::scanner;
 ParseRule* Compiler::Rules = NULL;
@@ -4705,4 +4707,6 @@ void Compiler::Dispose() {
 
 Compiler::Compiler(ScriptManager* manager) {
 	Manager = manager;
+}
+
 }

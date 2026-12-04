@@ -4,6 +4,8 @@
 #include <Utilities/Memory.h>
 #include <Includes/Types.h>
 
+namespace hsl {
+
 class Stream {
 public:
 	virtual void Close();
@@ -51,5 +53,7 @@ public:
 	size_t CopyTo(Stream* dest, size_t n);
 	virtual ~Stream();
 };
+
+}
 
 #endif /* IO_STREAM_H */

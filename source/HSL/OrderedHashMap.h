@@ -6,6 +6,8 @@
 #include <algorithm>
 #include <functional>
 
+namespace hsl {
+
 template<typename T>
 class OrderedHashMap : public HashMap<T> {
 public:
@@ -94,5 +96,7 @@ public:
 		Clear();
 	}
 };
+
+}
 
 #endif

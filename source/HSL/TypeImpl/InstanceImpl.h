@@ -4,6 +4,8 @@
 #include <HSL/Types.h>
 #include <HSL/TypeImpl/TypeImpl.h>
 
+namespace hsl {
+
 class ScriptManager;
 
 class InstanceImpl : public TypeImpl {
@@ -13,5 +15,7 @@ public:
 	Obj* New(size_t size, ObjType type);
 	static void Dispose(Obj* object);
 };
+
+}
 
 #endif /* HSL_TYPEIMPL_INSTANCEMPL_H */

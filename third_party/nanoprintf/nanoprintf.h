@@ -39,8 +39,8 @@ extern "C" {
 
 // This function returns an ObjString containing the fully-formatted string.
 
-NPF_VISIBILITY ObjString*
-npf_vpprintf(char const* format, int argCount, VMValue* args, Uint32 threadID);
+NPF_VISIBILITY hsl::ObjString*
+npf_vpprintf(char const* format, int argCount, hsl::VMValue* args, Uint32 threadID);
 
 #ifdef __cplusplus
 }
@@ -657,11 +657,11 @@ static int npf_bin_len(npf_uint_t u) {
 #endif
 
 typedef struct npf_cnt_putc_ctx {
-	VMValue* args;
+	hsl::VMValue* args;
 	int argcount;
 	int curarg;
-	VMThread* thread;
-	PrintBuffer buffer;
+	hsl::VMThread* thread;
+	hsl::PrintBuffer buffer;
 } npf_cnt_putc_ctx_t;
 
 static void npf_putc_cnt(char c, void* ctx) {
@@ -677,12 +677,12 @@ static void npf_putc_cnt(char c, void* ctx) {
 #define THROW_TOO_FEW_FMT_ERR(thread) \
 	thread->ThrowRuntimeError("Too few arguments for format string!")
 
-ObjString* npf_getarg_str(void* ctx) {
+hsl::ObjString* npf_getarg_str(void* ctx) {
 	npf_cnt_putc_ctx_t* pc_cnt = (npf_cnt_putc_ctx_t*)ctx;
 	int index = pc_cnt->curarg;
 	pc_cnt->curarg++;
 
-	ObjString* result = NULL;
+	hsl::ObjString* result = NULL;
 	if (index < pc_cnt->argcount) {
 		result = pc_cnt->thread->GetVMString(pc_cnt->args, index);
 	}
@@ -727,7 +727,7 @@ float npf_getarg_float(void* ctx) {
 
 #undef THROW_TOO_FEW_FMT_ERR
 
-ObjString* npf_vpprintf(char const* format, int argCount, VMValue* args, VMThread* thread) {
+hsl::ObjString* npf_vpprintf(char const* format, int argCount, hsl::VMValue* args, hsl::VMThread* thread) {
 	npf_format_spec_t fs;
 	char const* cur = format;
 	npf_cnt_putc_ctx_t pc_cnt;
@@ -798,7 +798,7 @@ ObjString* npf_vpprintf(char const* format, int argCount, VMValue* args, VMThrea
 			break;
 
 		case NPF_FMT_SPEC_CONV_STRING: {
-			ObjString* str = npf_getarg_str(&pc_cnt);
+			hsl::ObjString* str = npf_getarg_str(&pc_cnt);
 			if (str == NULL) {
 				break;
 			}
@@ -1025,7 +1025,7 @@ ObjString* npf_vpprintf(char const* format, int argCount, VMValue* args, VMThrea
 #endif
 	}
 
-	ObjString* result = thread->Manager->CopyString(textBuffer, pc_cnt.buffer.WriteIndex);
+	hsl::ObjString* result = thread->Manager->CopyString(textBuffer, pc_cnt.buffer.WriteIndex);
 
 	free(textBuffer);
 

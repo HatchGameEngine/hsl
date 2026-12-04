@@ -13,6 +13,8 @@
 
 #ifdef HSL_VM
 #include <HSL/GarbageCollector.h>
+
+#include <algorithm>
 #endif
 
 #ifdef HSL_COMPILER
@@ -22,9 +24,9 @@
 
 #include <Main.h>
 
-#ifdef HSL_VM
-#include <algorithm>
+namespace hsl {
 
+#ifdef HSL_VM
 bool ScriptManager::LoadAllClasses = false;
 
 // #define DEBUG_STRESS_GC
@@ -1377,4 +1379,6 @@ VMValue ScriptManager::ConcatenateValues(VMValue va, VMValue vb) {
 
 	ObjString* result = TakeString(chars, length);
 	return OBJECT_VAL(result);
+}
+
 }

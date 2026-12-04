@@ -1,5 +1,7 @@
 #include <Hashing/CRC32.h>
 
+namespace hsl {
+
 Uint32 CRC32::EncryptData(const void* data, size_t size) {
 	return CRC32::EncryptData(data, size, 0xFFFFFFFFU);
 }
@@ -19,4 +21,6 @@ Uint32 CRC32::EncryptData(const void* data, size_t size, Uint32 crc) {
 		size--;
 	}
 	return ~crc;
+}
+
 }

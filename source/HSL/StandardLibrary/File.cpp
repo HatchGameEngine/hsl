@@ -5,7 +5,8 @@
 #include <Utilities/Memory.h>
 
 #ifdef HSL_VM
-namespace HSLStdLib {
+namespace hsl {
+namespace stdlib {
 /***
  * File.Exists
  * \desc Determines if the file at the path exists.
@@ -89,5 +90,6 @@ VMValue File_WriteAllText(int argCount, VMValue* args, VMThread* thread) {
 
 	return INTEGER_VAL(false);
 }
-};
+}
+}
 #endif

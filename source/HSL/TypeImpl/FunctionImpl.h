@@ -4,6 +4,8 @@
 #include <HSL/Types.h>
 #include <HSL/TypeImpl/TypeImpl.h>
 
+namespace hsl {
+
 class ScriptManager;
 
 class FunctionImpl : public TypeImpl {
@@ -18,5 +20,7 @@ public:
 	static VMValue VM_BindArguments(int argCount, VMValue* args, VMThread* thread);
 #endif
 };
+
+}
 
 #endif /* HSL_TYPEIMPL_FUNCTIONIMPL_H */

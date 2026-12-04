@@ -5,6 +5,8 @@
 
 #include <cstdio>
 
+namespace hsl {
+
 typedef void (*LogCallback)(int level, const char* text);
 
 class Log {
@@ -43,5 +45,7 @@ public:
 	static void PrintSimple(const char* format, ...);
 	static void Write(const char* format, ...);
 };
+
+}
 
 #endif /* UTILITIES_LOG_H */

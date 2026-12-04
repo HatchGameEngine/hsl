@@ -12,6 +12,8 @@
 #define BYTECODE_FLAG_VARNAMES (1 << 2)
 #define BYTECODE_FLAG_BREAKPOINTS (1 << 3)
 
+namespace hsl {
+
 class ScriptManager;
 
 class Bytecode {
@@ -48,5 +50,7 @@ public:
 
 	static int GetTotalOpcodeSize(uint8_t* op);
 };
+
+}
 
 #endif /* HSL_BYTECODE_H */

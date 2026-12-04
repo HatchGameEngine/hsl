@@ -4,6 +4,8 @@
 #include <HSL/VMThread.h>
 #include <HSL/Exceptions/ScriptException.h>
 
+using namespace hsl;
+
 Obj* hsl_instance_new_internal(VMThread* vmThread, ObjClass* classObj) {
 	if (classObj->NewFn) {
 		try {

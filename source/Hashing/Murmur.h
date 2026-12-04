@@ -3,6 +3,8 @@
 
 #include <Includes/Types.h>
 
+namespace hsl {
+
 class Murmur {
 public:
 	static Uint32 EncryptString(char* message);
@@ -10,5 +12,7 @@ public:
 	static Uint32 EncryptData(const void* data, size_t size);
 	static Uint32 EncryptData(const void* key, size_t size, Uint32 hash);
 };
+
+}
 
 #endif /* HASHING_MURMUR_H */

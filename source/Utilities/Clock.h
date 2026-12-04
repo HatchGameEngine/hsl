@@ -3,6 +3,8 @@
 
 #include <Includes/Types.h>
 
+namespace hsl {
+
 class Clock {
 public:
 	static void Init();
@@ -11,5 +13,7 @@ public:
 	static double End();
 	static void Delay(double milliseconds);
 };
+
+}
 
 #endif /* UTILITIES_CLOCK_H */

@@ -2,6 +2,8 @@
 #include <HSL/API.h>
 #include <HSL/ScriptManager.h>
 
+using namespace hsl;
+
 size_t hsl_module_function_count(hsl_Module* module) {
 	ObjModule* objModule = (ObjModule*)module;
 	if (!objModule) {

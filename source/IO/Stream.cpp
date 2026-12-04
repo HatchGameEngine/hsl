@@ -11,6 +11,8 @@
 	type data = {}; \
 	ReadBytes(&data, sizeof(data));
 
+namespace hsl {
+
 void Stream::Close() {
 	delete this;
 }
@@ -258,3 +260,5 @@ size_t Stream::CopyTo(Stream* dest) {
 }
 
 Stream::~Stream() {}
+
+}

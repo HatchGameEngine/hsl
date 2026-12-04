@@ -1,11 +1,13 @@
 #ifndef HSL_VMTHREAD_H
 #define HSL_VMTHREAD_H
 
-class ScriptManager;
-
 #include <HSL/Types.h>
 #include <Includes/Types.h>
 #include <Utilities/PrintBuffer.h>
+
+namespace hsl {
+
+class ScriptManager;
 
 class VMThread {
 private:
@@ -262,5 +264,7 @@ public:
 
 #define GET_ARG_OPT(argIndex, argFunction, argDefault) \
 	(argIndex < argCount ? thread->argFunction(args, argIndex) : argDefault)
+
+}
 
 #endif /* HSL_VMTHREAD_H */

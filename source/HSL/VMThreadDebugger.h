@@ -9,6 +9,8 @@
 #include <HSL/BytecodeDebugger.h>
 #endif
 
+namespace hsl {
+
 class VMThreadDebugger {
 #ifdef VM_DEBUG
 private:
@@ -64,5 +66,7 @@ public:
 	static void Initialize();
 	static void Dispose();
 };
+
+}
 
 #endif /* HSL_VMTHREADDEBUGGER_H */

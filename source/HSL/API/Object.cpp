@@ -5,6 +5,8 @@
 #include <HSL/VMThread.h>
 #include <HSL/Exceptions/ScriptException.h>
 
+using namespace hsl;
+
 hsl_Object* hsl_object_get_class(hsl_Object* object) {
 	if (!object) {
 		return nullptr;

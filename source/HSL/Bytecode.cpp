@@ -6,6 +6,8 @@
 
 #define BYTECODE_VERSION 0x0006
 
+namespace hsl {
+
 Uint32 Bytecode::LatestVersion = BYTECODE_VERSION;
 std::vector<const char*> Bytecode::FunctionNames{"<anonymous-fn>", "main"};
 
@@ -577,4 +579,6 @@ int Bytecode::GetTotalOpcodeSize(uint8_t* op) {
 		return 2;
 	}
 	return 1;
+}
+
 }

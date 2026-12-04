@@ -6,6 +6,8 @@
 
 #include <cstdio>
 
+namespace hsl {
+
 class FileStream : public Stream {
 private:
 	FILE* FilePtr;
@@ -22,5 +24,7 @@ public:
 	size_t ReadBytes(void* data, size_t n);
 	size_t WriteBytes(void* data, size_t n);
 };
+
+}
 
 #endif /* IO_FILESTREAM_H */

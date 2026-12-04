@@ -10,6 +10,8 @@
 
 #define GROW_CAPACITY(val) ((val) < 8 ? 8 : val << 1)
 
+namespace hsl {
+
 const char* GetModuleName(ObjModule* module) {
 	if (module->SourceFilename) {
 		return module->SourceFilename;
@@ -295,4 +297,6 @@ bool Chunk::GetConstant(size_t offset, VMValue* value, int* index) {
 	}
 
 	return false;
+}
+
 }

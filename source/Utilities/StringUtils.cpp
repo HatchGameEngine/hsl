@@ -6,6 +6,8 @@
 #include <cmath>
 #include <stdexcept>
 
+namespace hsl {
+
 char* StringUtils::Create(void* src, size_t length) {
 	char* string = (char*)MEMORY_ALLOC(length + 1);
 	memcpy(string, src, length);
@@ -259,4 +261,6 @@ std::string StringUtils::FromCodepoints(std::vector<Uint32> codepoints) {
 	}
 
 	return result;
+}
+
 }

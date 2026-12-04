@@ -5,6 +5,8 @@
 #include <HSL/Types.h>
 #include <IO/Stream.h>
 
+namespace hsl {
+
 /***
 * \class Stream
 * \desc An abstraction of a continuous sequence of data.
@@ -42,4 +44,6 @@ void StreamImpl::Dispose(Obj* object) {
 	}
 
 	InstanceImpl::Dispose(object);
+}
+
 }

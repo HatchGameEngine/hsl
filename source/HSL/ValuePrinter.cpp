@@ -1,6 +1,8 @@
 #include <HSL/Value.h>
 #include <HSL/ValuePrinter.h>
 
+namespace hsl {
+
 void ValuePrinter::Print(VMValue value) {
 	Print(nullptr, value);
 }
@@ -211,4 +213,6 @@ void ValuePrinter::PrintMap(ObjMap* map, int indent) {
 	}
 
 	buffer_printf(Buffer, "}");
+}
+
 }

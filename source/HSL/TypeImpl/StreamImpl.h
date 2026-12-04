@@ -4,6 +4,8 @@
 #include <HSL/Types.h>
 #include <HSL/TypeImpl/TypeImpl.h>
 
+namespace hsl {
+
 class ScriptManager;
 
 #define CLASS_STREAM "Stream"
@@ -19,5 +21,7 @@ public:
 	ObjStream* New(void* streamPtr, bool writable);
 	static void Dispose(Obj* object);
 };
+
+}
 
 #endif /* HSL_TYPEIMPL_STREAMIMPL_H */

@@ -5,6 +5,8 @@
 #include <Includes/Types.h>
 #include <Utilities/PrintBuffer.h>
 
+namespace hsl {
+
 class ValuePrinter {
 private:
 	PrintBuffer* Buffer;
@@ -24,5 +26,7 @@ public:
 	static void Print(PrintBuffer* buffer, VMValue value, bool prettyPrint);
 	static void Print(PrintBuffer* buffer, VMValue value, bool prettyPrint, bool isJSON);
 };
+
+}
 
 #endif /* HSL_VALUEPRINTER_H */

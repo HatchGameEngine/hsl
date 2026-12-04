@@ -6,6 +6,8 @@
 #include <IO/MemoryStream.h>
 #include <Utilities/StringUtils.h>
 
+using namespace hsl;
+
 hsl_Compiler* hsl_compiler_new(hsl_Context* context) {
 	if (!context) {
 		return nullptr;

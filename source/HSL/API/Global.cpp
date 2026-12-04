@@ -3,6 +3,8 @@
 #include <HSL/ScriptManager.h>
 #include <HSL/Value.h>
 
+using namespace hsl;
+
 hsl_Result hsl_table_set_internal(ScriptManager* manager, Table* table, const char* name, VMValue value, bool replace) {
 	if (replace) {
 		table->Put(name, value);

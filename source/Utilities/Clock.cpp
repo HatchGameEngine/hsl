@@ -2,11 +2,13 @@
 
 #ifdef WIN32
 #define USE_WIN32_CLOCK
+
+#include <windows.h>
 #endif
 
-#ifdef USE_WIN32_CLOCK
-#include <windows.h>
+namespace hsl {
 
+#ifdef USE_WIN32_CLOCK
 bool Win32_PerformanceFrequencyEnabled = false;
 double Win32_CPUFreq;
 Sint64 Win32_GameStartTime;
@@ -91,4 +93,6 @@ void Clock::Delay(double milliseconds) {
 #endif
 
 	std::this_thread::sleep_for(std::chrono::nanoseconds((int)(milliseconds * 1000000.0)));
+}
+
 }

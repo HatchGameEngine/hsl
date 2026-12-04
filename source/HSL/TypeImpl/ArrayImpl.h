@@ -4,6 +4,8 @@
 #include <HSL/Types.h>
 #include <HSL/TypeImpl/TypeImpl.h>
 
+namespace hsl {
+
 class ScriptManager;
 
 class ArrayImpl : public TypeImpl {
@@ -32,5 +34,7 @@ public:
 	static VMValue VM_IteratorValue(int argCount, VMValue* args, VMThread* thread);
 #endif
 };
+
+}
 
 #endif /* HSL_TYPEIMPL_ARRAYIMPL_H */

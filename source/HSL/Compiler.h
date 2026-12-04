@@ -7,6 +7,8 @@
 
 #include <vector>
 
+namespace hsl {
+
 struct Parser {
 	Token Current;
 	Token Previous;
@@ -316,5 +318,7 @@ public:
 
 	Compiler(ScriptManager* manager);
 };
+
+}
 
 #endif /* HSL_COMPILER_H */

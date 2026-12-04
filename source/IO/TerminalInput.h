@@ -6,6 +6,8 @@
 
 #define REPL_TRIM_CHARS " \t\r\v\f"
 
+namespace hsl {
+
 class TerminalInput {
 private:
 	static bool ReadLine(std::string& line, const char* prompt);
@@ -13,5 +15,7 @@ private:
 public:
 	static std::string GetLine(const char* prompt);
 };
+
+}
 
 #endif /* IO_TERMINALINPUT_H */

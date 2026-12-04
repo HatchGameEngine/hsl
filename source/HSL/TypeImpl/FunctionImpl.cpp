@@ -2,6 +2,8 @@
 #include <HSL/TypeImpl/FunctionImpl.h>
 #include <HSL/TypeImpl/TypeImpl.h>
 
+namespace hsl {
+
 FunctionImpl::FunctionImpl(ScriptManager* manager) {
 	Manager = manager;
 	Class = Manager->NewClass("Function");
@@ -100,3 +102,5 @@ VMValue FunctionImpl::VM_BindArguments(int argCount, VMValue* args, VMThread* th
 	return OBJECT_VAL(thread->Manager->NewBoundMethod(function, args + 1, argCount - 1));
 }
 #endif
+
+}

@@ -1,10 +1,12 @@
 #ifndef HSL_TYPEIMPL_TYPEIMPL_H
 #define HSL_TYPEIMPL_TYPEIMPL_H
 
-class ScriptManager;
-
 #include <HSL/Types.h>
 #include <Includes/Types.h>
+
+namespace hsl {
+
+class ScriptManager;
 
 class TypeImpl {
 private:
@@ -20,5 +22,7 @@ public:
 	static void RegisterClass(ScriptManager* manager, ObjClass* klass);
 	static void ExposeClass(ScriptManager* manager, ObjClass* klass);
 };
+
+}
 
 #endif /* HSL_TYPEIMPL_TYPEIMPL_H */

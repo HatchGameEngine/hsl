@@ -3,6 +3,8 @@
 #include <HSL/Compiler.h>
 #include <HSL/ScriptManager.h>
 
+using namespace hsl;
+
 hsl_Module* hsl_load_script(hsl_Context* context, const char* code, hsl_CompilerSettings* settings, const char* input_filename) {
 	MemoryStream* memStream = nullptr;
 	ObjModule* loadedModule = nullptr;

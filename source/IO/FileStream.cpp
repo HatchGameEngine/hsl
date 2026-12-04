@@ -8,6 +8,8 @@
 
 #include <new>
 
+namespace hsl {
+
 FileStream* FileStream::New(const char* filename, const char* access) {
 	// Cannot open file stream if there is a directory with that name.
 #if WIN32
@@ -68,4 +70,6 @@ size_t FileStream::ReadBytes(void* data, size_t n) {
 
 size_t FileStream::WriteBytes(void* data, size_t n) {
 	return fwrite(data, 1, n, FilePtr);
+}
+
 }

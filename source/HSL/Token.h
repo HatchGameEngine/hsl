@@ -3,6 +3,8 @@
 
 #include <string>
 
+namespace hsl {
+
 struct Token {
 	int Type;
 	char* Start;
@@ -12,5 +14,7 @@ struct Token {
 
 	std::string ToString() { return std::string(Start, Length); }
 };
+
+}
 
 #endif /* HSL_TOKEN_H */

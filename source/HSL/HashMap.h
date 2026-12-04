@@ -9,6 +9,8 @@
 #include "../third_party/ankerl/unordered_dense.h"
 #endif
 
+namespace hsl {
+
 template<typename T>
 class HashMap {
 public:
@@ -124,5 +126,7 @@ public:
 		Clear();
 	}
 };
+
+}
 
 #endif

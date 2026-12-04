@@ -3,6 +3,8 @@
 
 #include <cstring>
 
+namespace hsl {
+
 Uint32 Murmur::EncryptString(char* message) {
 	return Murmur::EncryptData(message, strlen(message), 0xDEADBEEF);
 }
@@ -51,4 +53,6 @@ Uint32 Murmur::EncryptData(const void* key, size_t size, Uint32 hash) {
 	h *= m;
 	h ^= h >> 15;
 	return h;
+}
+
 }

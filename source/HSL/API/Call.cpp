@@ -3,6 +3,8 @@
 #include <HSL/Value.h>
 #include <HSL/VMThread.h>
 
+using namespace hsl;
+
 hsl_Result hsl_setup_call_frame(hsl_Thread* thread, hsl_Function* function, size_t num_args) {
 	VMThread* vmThread = (VMThread*)thread;
 	ObjFunction* objFunction = (ObjFunction*)function;

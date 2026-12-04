@@ -3,6 +3,8 @@
 #include <HSL/ScriptManager.h>
 #include <HSL/VMThread.h>
 
+using namespace hsl;
+
 hsl_Result hsl_invoke(hsl_Thread* thread, const char* name, size_t num_args) {
 	VMThread* vmThread = (VMThread*)thread;
 	if (!vmThread || !name) {

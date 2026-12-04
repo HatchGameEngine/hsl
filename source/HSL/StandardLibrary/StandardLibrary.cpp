@@ -3,6 +3,8 @@
 #include <HSL/StandardLibrary/StandardLibrary.h>
 #include <HSL/Types.h>
 
+namespace hsl {
+
 void StandardLibrary::Link(ScriptManager* manager) {
 	ObjClass* klass = nullptr;
 
@@ -11,7 +13,7 @@ void StandardLibrary::Link(ScriptManager* manager) {
 	manager->Constants->Put(#className, OBJECT_VAL(klass))
 
 #define DEF_NATIVE(className, funcName) \
-	manager->DefineNative(klass, #funcName, HSLStdLib::className##_##funcName) \
+	manager->DefineNative(klass, #funcName, stdlib::className##_##funcName) \
 
 #ifdef HSL_VM
 	// #region File
@@ -39,4 +41,6 @@ void StandardLibrary::Link(ScriptManager* manager) {
 
 #undef DEF_NATIVE
 #undef INIT_CLASS
+}
+
 }

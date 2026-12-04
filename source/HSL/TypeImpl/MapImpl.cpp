@@ -3,6 +3,8 @@
 #include <HSL/TypeImpl/TypeImpl.h>
 #include <HSL/Value.h>
 
+namespace hsl {
+
 /***
 * \class Map
 * \desc An associative array, also known as a dictionary, or a map.
@@ -156,3 +158,5 @@ VMValue MapImpl::VM_IteratorValue(int argCount, VMValue* args, VMThread* thread)
 	return NULL_VAL;
 }
 #endif
+
+}

@@ -5,6 +5,8 @@
 #include <Includes/Types.h>
 #include <Utilities/PrintBuffer.h>
 
+namespace hsl {
+
 class Value {
 private:
 	static Uint32 HashDecimal(float val);
@@ -25,5 +27,7 @@ public:
 	static bool Falsey(VMValue a);
 	static VMValue Delink(VMValue val);
 };
+
+}
 
 #endif /* HSL_VALUES_H */

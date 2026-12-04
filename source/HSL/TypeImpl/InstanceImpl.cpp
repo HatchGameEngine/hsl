@@ -2,6 +2,8 @@
 #include <HSL/TypeImpl/InstanceImpl.h>
 #include <HSL/TypeImpl/TypeImpl.h>
 
+namespace hsl {
+
 InstanceImpl::InstanceImpl(ScriptManager* manager) {
 	Manager = manager;
 }
@@ -18,4 +20,6 @@ void InstanceImpl::Dispose(Obj* object) {
 
 	// An instance does not own its values, so it's not allowed to free them.
 	delete instance->Fields;
+}
+
 }

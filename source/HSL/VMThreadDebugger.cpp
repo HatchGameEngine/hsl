@@ -18,7 +18,11 @@
 
 #ifdef USING_LINENOISE
 #include "../third_party/linenoise-ng/linenoise.h"
+#endif
 
+namespace hsl {
+
+#ifdef USING_LINENOISE
 void DebuggerCompletionCallback(const char *buf, linenoiseCompletions *completions);
 #endif
 
@@ -1147,3 +1151,5 @@ bool VMThreadDebugger::PrintSourceLineAndPosition(const char* sourceFilename, in
 void VMThreadDebugger::Initialize() {}
 void VMThreadDebugger::Dispose() {}
 #endif
+
+}

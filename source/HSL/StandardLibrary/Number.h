@@ -5,11 +5,15 @@
 #include <HSL/Types.h>
 #include <HSL/VMThread.h>
 
-namespace HSLStdLib {
+namespace hsl {
+
+namespace stdlib {
 VMValue Number_ToString(int argCount, VMValue* args, VMThread* thread);
 VMValue Number_AsInteger(int argCount, VMValue* args, VMThread* thread);
 VMValue Number_AsDecimal(int argCount, VMValue* args, VMThread* thread);
 };
+
+}
 #endif
 
 #endif /* HSL_STANDARDLIBRARY_NUMBER_H */

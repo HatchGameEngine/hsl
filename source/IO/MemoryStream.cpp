@@ -7,6 +7,8 @@
 #include <new>
 #include <cstring>
 
+namespace hsl {
+
 MemoryStream* MemoryStream::New(size_t size) {
 	void* data = MEMORY_ALLOC(size);
 	MemoryStream* stream = MemoryStream::New(data, size);
@@ -108,4 +110,6 @@ size_t MemoryStream::WriteBytes(void* data, size_t n) {
 	memcpy(pointer, data, n);
 	pointer += n;
 	return n;
+}
+
 }

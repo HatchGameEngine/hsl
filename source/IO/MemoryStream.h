@@ -4,6 +4,8 @@
 #include <IO/Stream.h>
 #include <Includes/Types.h>
 
+namespace hsl {
+
 class MemoryStream : public Stream {
 public:
 	Uint8* pointer = NULL;
@@ -24,5 +26,7 @@ public:
 	Uint32 ReadCompressed(void* out, size_t outSz);
 	size_t WriteBytes(void* data, size_t n);
 };
+
+}
 
 #endif /* IO_MEMORYSTREAM_H */

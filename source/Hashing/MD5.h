@@ -3,6 +3,8 @@
 
 #include <Includes/Types.h>
 
+namespace hsl {
+
 class MD5 {
 private:
 	static void*
@@ -11,5 +13,7 @@ private:
 public:
 	static Uint8* EncryptData(Uint8* dest, void* data, size_t size);
 };
+
+}
 
 #endif /* HASHING_MD5_H */

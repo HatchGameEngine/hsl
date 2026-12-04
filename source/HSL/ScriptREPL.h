@@ -8,11 +8,15 @@
 #include <HSL/CompilerSettings.h>
 #endif
 
+namespace hsl {
+
 class ScriptREPL {
 #ifdef HSL_VM
 public:
 	static VMValue ExecuteCode(VMThread* thread, CallFrame* frame, const char* code, CompilerSettings settings);
 #endif
 };
+
+}
 
 #endif /* HSL_SCRIPTREPL_H */

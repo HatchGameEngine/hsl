@@ -5,6 +5,8 @@
 #include <HSL/HashMap.h>
 #include <HSL/Types.h>
 
+namespace hsl {
+
 class BytecodeDebugger {
 public:
 	bool PrintToLog = false;
@@ -28,5 +30,7 @@ public:
 	void DebugChunk(Chunk* chunk, const char* name, int minArity, int maxArity);
 	~BytecodeDebugger();
 };
+
+}
 
 #endif /* HSL_BYTECODEDEBUGGER_H */

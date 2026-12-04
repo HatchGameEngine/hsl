@@ -1,6 +1,8 @@
 #ifdef HSL_LIBRARY
 #include <HSL/API.h>
 
+using namespace hsl;
+
 hsl_ValueType ValueTypeToAPIValueType(ValueType type) {
 	switch (type) {
 	case VAL_NULL:

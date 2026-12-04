@@ -7,6 +7,8 @@
 
 #include <IO/Stream.h>
 
+namespace hsl {
+
 class VMThread;
 
 #define FRAMES_MAX 64
@@ -665,5 +667,7 @@ enum OpCode : uint8_t {
 
 	OP_LAST
 };
+
+}
 
 #endif /* HSL_TYPES_H */

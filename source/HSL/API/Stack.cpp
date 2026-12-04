@@ -4,6 +4,8 @@
 #include <HSL/VMThread.h>
 #include <Utilities/StringUtils.h>
 
+using namespace hsl;
+
 hsl_Result hsl_push_integer(hsl_Thread* thread, int value) {
 	VMThread* vmThread = (VMThread*)thread;
 	if (!vmThread) {

@@ -14,6 +14,8 @@
 #include "../third_party/nanoprintf/nanoprintf.h"
 #endif
 
+namespace hsl {
+
 /***
 * \class String
 * \desc A sequence of characters. All string literals are instances of String.
@@ -505,3 +507,5 @@ VMValue StringImpl::VM_FromCodepoints(int argCount, VMValue* args, VMThread* thr
 	return NULL_VAL;
 }
 #endif
+
+}

@@ -23,6 +23,8 @@
 	(dst)[2] = (Uint8)((src) >> 16); \
 	(dst)[3] = (Uint8)((src) >> 24);
 
+namespace hsl {
+
 void* MD5::Body(Uint32* pa, Uint32* pb, Uint32* pc, Uint32* pd, void* data, unsigned long size) {
 	Uint32 saved_a, saved_b, saved_c, saved_d;
 
@@ -193,4 +195,6 @@ Uint8* MD5::EncryptData(Uint8* dest, void* data, size_t size) {
 	OUT(&dest[8], c)
 	OUT(&dest[12], d)
 	return dest;
+}
+
 }

@@ -9,6 +9,8 @@
 #include <Utilities/StringUtils.h>
 #endif
 
+namespace hsl {
+
 #ifdef HSL_VM
 VMValue ScriptREPL::ExecuteCode(VMThread* thread, CallFrame* frame, const char* code, CompilerSettings settings) {
 #ifdef HSL_COMPILER
@@ -216,3 +218,5 @@ VMValue ScriptREPL::ExecuteCode(VMThread* thread, CallFrame* frame, const char* 
 #endif
 }
 #endif
+
+}

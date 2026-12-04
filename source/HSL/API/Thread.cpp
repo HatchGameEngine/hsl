@@ -3,6 +3,8 @@
 #include <HSL/ScriptManager.h>
 #include <HSL/VMThread.h>
 
+using namespace hsl;
+
 hsl_Thread* hsl_thread_new(hsl_Context* context) {
 	ScriptManager* manager = (ScriptManager*)context;
 	if (!manager) {

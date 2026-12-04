@@ -25,6 +25,8 @@ extern "C" {
 
 #define DEFAULT_LOG_FILENAME TARGET_NAME ".log"
 
+namespace hsl {
+
 int Log::LogLevel = -1;
 bool Log::WriteToFile = true;
 FILE* Log::File = nullptr;
@@ -349,4 +351,6 @@ void Log::Write(const char* format, ...) {
 	PRINT_VARIADIC_ARGS(format);
 
 	fprintf(File, "%s", Buffer);
+}
+
 }

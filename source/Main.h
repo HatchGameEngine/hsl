@@ -5,8 +5,10 @@
 
 #include <HSL/API.h>
 
+namespace hsl {
+
 #ifndef HSL_LIBRARY
-int HSLMain(int argc, char* args[]);
+int Main(int argc, char* args[]);
 #endif
 
 bool InStandaloneREPL();
@@ -32,5 +34,7 @@ bool ShouldShowGarbageCollectionOutput();
 const char* GetScriptsDirectory();
 void SetScriptsDirectory(const char* directory);
 const char* GetVersionText();
+
+}
 
 #endif /* MAIN_H */

@@ -2,6 +2,8 @@
 #include <HSL/API.h>
 #include <HSL/ScriptManager.h>
 
+using namespace hsl;
+
 hsl_Object* hsl_native_new(hsl_Context* context, hsl_NativeFn native) {
 	ScriptManager* manager = (ScriptManager*)context;
 	if (!manager) {

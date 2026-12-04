@@ -4,6 +4,8 @@
 #include <HSL/Types.h>
 #include <HSL/TypeImpl/TypeImpl.h>
 
+namespace hsl {
+
 class ScriptManager;
 
 class MapImpl : public TypeImpl {
@@ -23,5 +25,7 @@ public:
 	static VMValue VM_IteratorValue(int argCount, VMValue* args, VMThread* thread);
 #endif
 };
+
+}
 
 #endif /* HSL_TYPEIMPL_MAPIMPL_H */
