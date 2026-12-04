@@ -102,6 +102,9 @@ float hsl_value_as_decimal(hsl_Value* value) {
 	if (IS_DECIMAL(vmValue)) {
 		return AS_DECIMAL(vmValue);
 	}
+	else if (IS_INTEGER(vmValue)) {
+		return AS_INTEGER(vmValue);
+	}
 
 	return 0.0f;
 }
