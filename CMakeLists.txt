@@ -40,32 +40,84 @@ endif()
 option(BUILD_HSL_PROGRAM "Build hsl program" ON)
 option(BUILD_HSLC_PROGRAM "Build hslc program" ON)
 option(BUILD_LIBHSL "Build libhsl" ON)
+option(BUILD_STATIC_LIBHSL "Build libhsl statically" OFF)
 
 option(ENABLE_USING_LINENOISE "Use linenoise-ng for the CLI" ON)
 option(ENABLE_HAVE_NANOPRINTF "Build with nanoprintf" ON)
 
+set(HSL_MAIN_SOURCES
+  source/HSL/Bytecode.cpp
+  source/HSL/BytecodeDebugger.cpp
+  source/HSL/ScriptHash.cpp
+  source/HSL/ScriptManager.cpp
+  source/HSL/ScriptREPL.cpp
+  source/HSL/StandardLibrary/File.cpp
+  source/HSL/StandardLibrary/Number.cpp
+  source/HSL/StandardLibrary/StandardLibrary.cpp
+  source/HSL/TypeImpl/ArrayImpl.cpp
+  source/HSL/TypeImpl/FunctionImpl.cpp
+  source/HSL/TypeImpl/InstanceImpl.cpp
+  source/HSL/TypeImpl/MapImpl.cpp
+  source/HSL/TypeImpl/StreamImpl.cpp
+  source/HSL/TypeImpl/StringImpl.cpp
+  source/HSL/TypeImpl/TypeImpl.cpp
+  source/HSL/Types.cpp
+  source/HSL/Value.cpp
+  source/HSL/ValuePrinter.cpp
+  source/Hashing/Murmur.cpp
+  source/IO/FileStream.cpp
+  source/IO/MemoryStream.cpp
+  source/IO/Stream.cpp
+  source/IO/TerminalInput.cpp
+  source/Utilities/Log.cpp
+  source/Utilities/PrintBuffer.cpp
+  source/Utilities/StringUtils.cpp
+)
+set(HSL_API_SOURCES
+  source/HSL/API/API.cpp
+  source/HSL/API/Array.cpp
+  source/HSL/API/Call.cpp
+  source/HSL/API/Callable.cpp
+  source/HSL/API/Class.cpp
+  source/HSL/API/Compiler.cpp
+  source/HSL/API/Context.cpp
+  source/HSL/API/Global.cpp
+  source/HSL/API/Instance.cpp
+  source/HSL/API/Module.cpp
+  source/HSL/API/Native.cpp
+  source/HSL/API/Object.cpp
+  source/HSL/API/Script.cpp
+  source/HSL/API/Stack.cpp
+  source/HSL/API/Thread.cpp
+  source/HSL/API/Value.cpp
+)
+set(HSL_VM_SOURCES
+  source/HSL/GarbageCollector.cpp
+  source/HSL/VMThread.cpp
+  source/HSL/VMThreadDebugger.cpp
+)
+set(HSL_COMPILER_SOURCES
+  source/Hashing/CRC32.cpp
+  source/Hashing/MD5.cpp
+  source/HSL/Compiler.cpp
+)
+
 # HSL library
 if(BUILD_LIBHSL)
-  add_library(libhsl SHARED
-    ${HSL_MAIN_SOURCES}
-    source/HSL/API/API.cpp
-    source/HSL/API/Array.cpp
-    source/HSL/API/Call.cpp
-    source/HSL/API/Callable.cpp
-    source/HSL/API/Class.cpp
-    source/HSL/API/Compiler.cpp
-    source/HSL/API/Context.cpp
-    source/HSL/API/Global.cpp
-    source/HSL/API/Instance.cpp
-    source/HSL/API/Module.cpp
-    source/HSL/API/Native.cpp
-    source/HSL/API/Object.cpp
-    source/HSL/API/Script.cpp
-    source/HSL/API/Stack.cpp
-    source/HSL/API/Thread.cpp
-    source/HSL/API/Value.cpp
-    source/Main.cpp
-  )
+  if(BUILD_STATIC_LIBHSL)
+    add_library(libhsl STATIC
+      ${HSL_MAIN_SOURCES}
+      ${HSL_API_SOURCES}
+      source/Main.cpp
+    )
+  else()
+    add_library(libhsl SHARED
+      ${HSL_MAIN_SOURCES}
+      ${HSL_API_SOURCES}
+      source/Main.cpp
+    )
+  endif()
+
   set_target_properties(libhsl PROPERTIES OUTPUT_NAME hsl)
   set_target_properties(libhsl PROPERTIES VERSION 0.0.1 SOVERSION 0)
 
@@ -99,45 +151,6 @@ if(BUILD_LIBHSL)
     target_compile_definitions(libhsl PRIVATE -DHAVE_NANOPRINTF)
   endif()
 endif()
-
-set(HSL_MAIN_SOURCES
-  source/HSL/Bytecode.cpp
-  source/HSL/BytecodeDebugger.cpp
-  source/HSL/ScriptHash.cpp
-  source/HSL/ScriptManager.cpp
-  source/HSL/ScriptREPL.cpp
-  source/HSL/StandardLibrary/File.cpp
-  source/HSL/StandardLibrary/Number.cpp
-  source/HSL/StandardLibrary/StandardLibrary.cpp
-  source/HSL/TypeImpl/ArrayImpl.cpp
-  source/HSL/TypeImpl/FunctionImpl.cpp
-  source/HSL/TypeImpl/InstanceImpl.cpp
-  source/HSL/TypeImpl/MapImpl.cpp
-  source/HSL/TypeImpl/StreamImpl.cpp
-  source/HSL/TypeImpl/StringImpl.cpp
-  source/HSL/TypeImpl/TypeImpl.cpp
-  source/HSL/Types.cpp
-  source/HSL/Value.cpp
-  source/HSL/ValuePrinter.cpp
-  source/Hashing/Murmur.cpp
-  source/IO/FileStream.cpp
-  source/IO/MemoryStream.cpp
-  source/IO/Stream.cpp
-  source/IO/TerminalInput.cpp
-  source/Utilities/Log.cpp
-  source/Utilities/PrintBuffer.cpp
-  source/Utilities/StringUtils.cpp
-)
-set(HSL_VM_SOURCES
-  source/HSL/GarbageCollector.cpp
-  source/HSL/VMThread.cpp
-  source/HSL/VMThreadDebugger.cpp
-)
-set(HSL_COMPILER_SOURCES
-  source/Hashing/CRC32.cpp
-  source/Hashing/MD5.cpp
-  source/HSL/Compiler.cpp
-)
 
 # HSL standalone program
 if(BUILD_HSL_PROGRAM)
