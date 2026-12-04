@@ -179,4 +179,29 @@ hsl_Result hsl_copy_null(hsl_Value* dest) {
 
 	return HSL_OK;
 }
+
+hsl_ValueType hsl_get_arg_type(hsl_Value* args, size_t index) {
+	VMValue* values = (VMValue*)args;
+	return ValueTypeToAPIValueType((ValueType)values[index].Type);
+}
+
+int hsl_get_integer_arg(hsl_Value* args, size_t index) {
+	VMValue* values = (VMValue*)args;
+	return hsl_value_as_integer((hsl_Value*)(values + index));
+}
+
+float hsl_get_decimal_arg(hsl_Value* args, size_t index) {
+	VMValue* values = (VMValue*)args;
+	return hsl_value_as_decimal((hsl_Value*)(values + index));
+}
+
+char* hsl_get_string_arg(hsl_Value* args, size_t index) {
+	VMValue* values = (VMValue*)args;
+	return hsl_value_as_string((hsl_Value*)(values + index));
+}
+
+hsl_Object* hsl_get_object_arg(hsl_Value* args, size_t index) {
+	VMValue* values = (VMValue*)args;
+	return hsl_value_as_object((hsl_Value*)(values + index));
+}
 #endif

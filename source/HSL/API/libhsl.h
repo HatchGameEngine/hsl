@@ -253,6 +253,17 @@ enum hsl_Result hsl_copy_object(struct hsl_Object* object, struct hsl_Value* des
 // Copies null into a pointer to a value.
 enum hsl_Result hsl_copy_null(struct hsl_Value* dest);
 
+// Gets the type of an argument.
+hsl_ValueType hsl_get_arg_type(struct hsl_Value* args, size_t index);
+// Gets an integer from a list of arguments.
+int hsl_get_integer_arg(struct hsl_Value* args, size_t index);
+// Gets a decimal from a list of arguments.
+float hsl_get_decimal_arg(struct hsl_Value* args, size_t index);
+// Gets a string from a list of arguments. This returns a copy of the string.
+char* hsl_get_string_arg(struct hsl_Value* args, size_t index);
+// Gets an object from a list of arguments.
+struct hsl_Object* hsl_get_object_arg(struct hsl_Value* args, size_t index);
+
 // Returns 1 if the global exists, 0 if not.
 int hsl_global_exists(struct hsl_Context* context, const char* name);
 // Gets the type of a global.
