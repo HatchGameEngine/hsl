@@ -259,7 +259,7 @@ hsl_ValueType hsl_get_arg_type(struct hsl_Value* args, size_t index);
 int hsl_get_integer_arg(struct hsl_Value* args, size_t index);
 // Gets a decimal from a list of arguments.
 float hsl_get_decimal_arg(struct hsl_Value* args, size_t index);
-// Gets a string from a list of arguments. This returns a copy of the string.
+// Gets a string from a list of arguments.
 char* hsl_get_string_arg(struct hsl_Value* args, size_t index);
 // Gets an object from a list of arguments.
 struct hsl_Object* hsl_get_object_arg(struct hsl_Value* args, size_t index);
