@@ -164,6 +164,10 @@ void hsl_thread_free(struct hsl_Thread* thread);
 struct hsl_Compiler* hsl_compiler_new(struct hsl_Context* context);
 // Sets the settings of the compiler.
 enum hsl_Result hsl_compiler_set_settings(struct hsl_Compiler* compiler, struct hsl_CompilerSettings* settings);
+// Returns the amount of classes that were compiled.
+size_t hsl_compiler_class_count(struct hsl_Compiler* compiler);
+// Returns the name of a compiled class by index.
+const char* hsl_compiler_get_class_name(struct hsl_Compiler* compiler, size_t index);
 // Disposes of the compiler.
 enum hsl_Result hsl_compiler_free(struct hsl_Compiler* compiler);
 

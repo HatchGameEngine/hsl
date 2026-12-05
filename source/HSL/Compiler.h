@@ -114,6 +114,7 @@ public:
 	std::vector<Uint32> Breakpoints;
 	int LocalCount = -1;
 	int ScopeDepth = 0;
+	std::vector<std::string> ClassNameList;
 	std::vector<Uint32> ClassHashList;
 	std::vector<Uint32> ClassExtendedList;
 	std::vector<Local>* UnusedVariables = nullptr;

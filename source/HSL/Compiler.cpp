@@ -3262,6 +3262,7 @@ void Compiler::GetClassDeclaration() {
 	EmitByte(OP_CLASS);
 	EmitStringHash(className);
 
+	ClassNameList.push_back(className.ToString());
 	ClassHashList.push_back(GetHash(className));
 
 	// Check for class extension

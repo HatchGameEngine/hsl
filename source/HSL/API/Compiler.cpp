@@ -43,6 +43,30 @@ hsl_Result hsl_compiler_set_settings(hsl_Compiler* compiler, hsl_CompilerSetting
 	return HSL_OK;
 }
 
+size_t hsl_compiler_class_count(hsl_Compiler* compiler) {
+	if (!compiler) {
+		return 0;
+	}
+
+	Compiler* compilerPtr = (Compiler*)compiler;
+
+	return compilerPtr->ClassNameList.size();
+}
+
+const char* hsl_compiler_get_class_name(hsl_Compiler* compiler, size_t index) {
+	if (!compiler) {
+		return nullptr;
+	}
+
+	Compiler* compilerPtr = (Compiler*)compiler;
+
+	if (index >= compilerPtr->ClassNameList.size()) {
+		return nullptr;
+	}
+
+	return compilerPtr->ClassNameList[index].c_str();
+}
+
 hsl_Result hsl_compiler_free(hsl_Compiler* compiler) {
 	if (!compiler) {
 		return HSL_INVALID_ARGUMENT;
