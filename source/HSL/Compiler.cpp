@@ -1349,7 +1349,7 @@ ExprContext Compiler::NamedVariable(Token name, Local& currentLocal, ExprContext
 			// Must be a StandardLibrary constant or a global
 			if (emitValue) {
 				VMValue value;
-				if (StandardConstants->GetIfExists(name.ToString().c_str(), &value)) {
+				if (StandardConstants != nullptr && StandardConstants->GetIfExists(name.ToString().c_str(), &value)) {
 					EmitConstant(value);
 					return EXPRCONTEXT_VALUE;
 				}
