@@ -3345,11 +3345,7 @@ bool VMThread::Import(VMValue value) {
 			}
 			else {
 				Manager->Unlock();
-#ifdef HSL_LIBRARY
-				ThrowRuntimeError("Could not import \"%s\"!", className);
-#else
 				return ImportModule(value);
-#endif
 			}
 		}
 	}
