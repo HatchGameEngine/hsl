@@ -144,6 +144,7 @@ ScriptManager::~ScriptManager() {
 	delete Strings;
 
 #ifdef HSL_LIBRARY
+	ClassExistenceHandler = NULL;
 	ImportScriptHandler = NULL;
 	ImportClassHandler = NULL;
 	WithIteratorHandler = NULL;
@@ -754,10 +755,17 @@ VMValue ScriptManager::FindFunction(const char* functionName) {
 bool ScriptManager::ScriptExists(const char* name) {
 	return true;
 }
-bool ScriptManager::ClassExists(const char* objectName) {
-	return true;
-}
-bool ScriptManager::ClassExists(Uint32 hash) {
+bool ScriptManager::ClassExists(const char* className) {
+#ifdef HSL_LIBRARY
+	if (ClassExistenceHandler == nullptr) {
+		return true;
+	}
+
+	if (ClassExistenceHandler(className, (hsl_Context*)this) == 0) {
+		return false;
+	}
+#endif
+
 	return true;
 }
 bool ScriptManager::IsClassLoaded(const char* className) {
@@ -926,6 +934,9 @@ ObjFunction* ScriptManager::GetFunctionAtScriptLine(ObjModule* module, int lineN
 	return nullptr;
 }
 #ifdef HSL_LIBRARY
+void ScriptManager::SetClassExistenceHandler(hsl_ClassExistenceHandler handler) {
+	ClassExistenceHandler = handler;
+}
 void ScriptManager::SetImportScriptHandler(hsl_ImportScriptHandler handler) {
 	ImportScriptHandler = handler;
 }

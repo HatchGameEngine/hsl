@@ -38,6 +38,7 @@ namespace hsl {
 class ScriptManager {
 private:
 #ifdef HSL_LIBRARY
+	hsl_ClassExistenceHandler ClassExistenceHandler = nullptr;
 	hsl_ImportScriptHandler ImportScriptHandler = nullptr;
 	hsl_ImportClassHandler ImportClassHandler = nullptr;
 	hsl_WithIteratorHandler WithIteratorHandler = nullptr;
@@ -143,8 +144,7 @@ public:
 	bool CallFunction(const char* functionName);
 	VMValue FindFunction(const char* functionName);
 	bool ScriptExists(const char* name);
-	bool ClassExists(const char* objectName);
-	bool ClassExists(Uint32 hash);
+	bool ClassExists(const char* className);
 	bool IsClassLoaded(const char* className);
 	bool IsStandardLibraryClass(const char* className);
 	bool LoadScript(VMThread* thread, const char* filename);
@@ -158,6 +158,7 @@ public:
 	ObjModule* GetScriptModule(const char* filename);
 	ObjFunction* GetFunctionAtScriptLine(ObjModule* module, int lineNum);
 #ifdef HSL_LIBRARY
+	void SetClassExistenceHandler(hsl_ClassExistenceHandler handler);
 	void SetImportScriptHandler(hsl_ImportScriptHandler handler);
 	void SetImportClassHandler(hsl_ImportClassHandler handler);
 	void SetWithIteratorHandler(hsl_WithIteratorHandler handler);

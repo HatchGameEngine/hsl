@@ -108,6 +108,7 @@ struct hsl_CompilerSettings {
 	int do_optimizations;
 };
 
+typedef int (*hsl_ClassExistenceHandler)(const char* name, struct hsl_Context* context);
 typedef int (*hsl_ImportScriptHandler)(const char* name, struct hsl_Thread* thread);
 typedef int (*hsl_ImportClassHandler)(const char* name, struct hsl_Thread* thread);
 typedef int (*hsl_WithIteratorHandler)(int state, struct hsl_Value* receiver, int* index, struct hsl_Value* new_receiver);
@@ -144,6 +145,8 @@ enum hsl_Result hsl_context_unlock(struct hsl_Context* context);
 // Disposes of the context.
 enum hsl_Result hsl_context_free(struct hsl_Context* context);
 
+// Sets the handler that will be called when the VM needs to know if a class exists.
+enum hsl_Result hsl_set_class_existence_handler(struct hsl_Context* context, hsl_ClassExistenceHandler handler);
 // Sets the handler for 'import from' statements.
 enum hsl_Result hsl_set_import_script_handler(struct hsl_Context* context, hsl_ImportScriptHandler handler);
 // Sets the handler for 'import' statements.

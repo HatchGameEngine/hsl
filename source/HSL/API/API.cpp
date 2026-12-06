@@ -45,6 +45,17 @@ hsl_Result hsl_set_log_callback(hsl_LogCallback callback) {
 	return HSL_OK;
 }
 
+enum hsl_Result hsl_set_class_existence_handler(struct hsl_Context* context, hsl_ClassExistenceHandler handler) {
+	ScriptManager* manager = (ScriptManager*)context;
+	if (!manager) {
+		return HSL_INVALID_ARGUMENT;
+	}
+
+	manager->SetClassExistenceHandler(handler);
+
+	return HSL_OK;
+}
+
 hsl_Result hsl_set_import_script_handler(hsl_Context* context, hsl_ImportScriptHandler handler) {
 	ScriptManager* manager = (ScriptManager*)context;
 	if (!manager) {

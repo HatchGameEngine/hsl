@@ -1623,11 +1623,13 @@ int VMThread::RunInstruction() {
 		ObjClass* klass = AS_CLASS(Peek(0));
 		Uint32 hashSuper = ReadUInt32(frame);
 
+#if 0
 		if (!Manager->ClassExists(hashSuper)) {
 			const char* className = GetVariableOrMethodName(hashSuper);
 			ThrowRuntimeError("Class %s does not exist!", className);
 			VM_BREAK;
 		}
+#endif
 
 		if (klass->Hash == hashSuper) {
 			ThrowRuntimeError("Class %s cannot inherit from itself!",
