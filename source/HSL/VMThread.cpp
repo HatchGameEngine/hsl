@@ -3214,6 +3214,10 @@ bool VMThread::Call(ObjFunction* function, int argCount) {
 		return false;
 	}
 
+	if (StackTop == Stack) {
+		Push(OBJECT_VAL(function));
+	}
+
 	CallFrame* frame = &Frames[FrameCount++];
 	frame->IP = function->Chunk.Code;
 	frame->IPStart = frame->IP;
