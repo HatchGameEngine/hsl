@@ -6,6 +6,11 @@
 #include <windows.h>
 #endif
 
+#include <chrono>
+#include <ratio>
+#include <stack>
+#include <thread>
+
 namespace hsl {
 
 #ifdef USE_WIN32_CLOCK
@@ -14,11 +19,6 @@ double Win32_CPUFreq;
 Sint64 Win32_GameStartTime;
 std::stack<double> Win32_ClockStack;
 #endif
-
-#include <chrono>
-#include <ratio>
-#include <stack>
-#include <thread>
 
 std::chrono::steady_clock::time_point GameStartTime;
 std::stack<std::chrono::steady_clock::time_point> ClockStack;
