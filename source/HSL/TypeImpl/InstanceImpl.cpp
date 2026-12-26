@@ -10,7 +10,7 @@ InstanceImpl::InstanceImpl(ScriptManager* manager) {
 
 Obj* InstanceImpl::New(size_t size, ObjType type) {
 	ObjInstance* instance = (ObjInstance*)Manager->AllocateObject(size, type);
-	instance->Fields = new Table(NULL, 16);
+	instance->Fields = new Table(ScriptHash::EncryptData, 16);
 	instance->Destructor = Dispose;
 	return (Obj*)instance;
 }
