@@ -46,7 +46,8 @@ enum Precedence {
 
 enum ExprContext {
 	EXPRCONTEXT_VALUE,
-	EXPRCONTEXT_LOCATION
+	EXPRCONTEXT_LOCATION,
+	EXPRCONTEXT_NEW_OPERATOR
 };
 
 class Compiler;
