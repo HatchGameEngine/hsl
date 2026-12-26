@@ -25,6 +25,7 @@ HashMap<Token>* Compiler::TokenMap = NULL;
 
 bool Compiler::DoLogging = false;
 CompilerSettings Compiler::Settings;
+std::vector<CompilerDiagnostic>* Compiler::Diagnostics = nullptr;
 
 Local VariableLocal;
 Token VariableToken = Token{0, NULL, 0, 0, 0};
@@ -750,8 +751,29 @@ void Compiler::ConsumeIdentifier(const char* message) {
 }
 
 // Error handling
+void Compiler::AddDiagnostic(Token* token, const char* message, bool fatal) {
+	if (!Diagnostics || (!fatal && !CurrentSettings.ShowWarnings)) {
+		return;
+	}
+
+	CompilerDiagnostic diagnostic;
+	diagnostic.IsError = fatal;
+	diagnostic.Line = token->Line;
+	diagnostic.Message = message;
+
+	if (token->Type == TOKEN_ERROR) {
+		diagnostic.Offset = scanner.Start - scanner.SourceStart;
+		diagnostic.Length = scanner.Current - scanner.Start;
+	}
+	else {
+		diagnostic.Offset = token->Start - scanner.SourceStart;
+		diagnostic.Length = token->Type == TOKEN_EOF ? 0 : token->Length;
+	}
+
+	Diagnostics->push_back(diagnostic);
+}
 bool Compiler::ReportError(int line, int pos, bool fatal, const char* string, ...) {
-	if (!fatal && !CurrentSettings.ShowWarnings) {
+	if (!fatal && (!CurrentSettings.ShowWarnings || Diagnostics)) {
 		return true;
 	}
 
@@ -801,6 +823,8 @@ bool Compiler::ReportError(int line, int pos, bool fatal, const char* string, ..
 	throw CompilerErrorException(error);
 }
 void Compiler::ErrorAt(Token* token, const char* message, bool fatal) {
+	AddDiagnostic(token, message, fatal);
+
 	if (token->Type == TOKEN_EOF) {
 		ReportError(token->Line, (int)token->Pos, fatal, "At end of file: %s", message);
 	}
@@ -980,6 +1004,18 @@ void Compiler::WarnVariablesUnusedUnset() {
 	char temp[4096];
 
 	if (!CurrentSettings.ShowWarnings) {
+		return;
+	}
+
+	if (Diagnostics) {
+		for (Local& local : *UnusedVariables) {
+			std::string name = local.Name.ToString();
+			AddDiagnostic(&local.Name, ("Variable '" + name + "' is unused.").c_str(), false);
+		}
+		for (Local& local : *UnsetVariables) {
+			std::string name = local.Name.ToString();
+			AddDiagnostic(&local.Name, ("Variable '" + name + "' can be const.").c_str(), false);
+		}
 		return;
 	}
 
@@ -4485,6 +4521,7 @@ bool Compiler::Compile(const char* filename, const char* source, Stream* output)
 	scanner.Start = (char*)source;
 	scanner.Current = (char*)source;
 	scanner.LinePos = (char*)source;
+	scanner.SourceStart = (char*)source;
 	scanner.SourceFilename = (char*)filename;
 
 	parser.HadError = false;
