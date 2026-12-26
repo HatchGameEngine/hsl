@@ -34,6 +34,7 @@ bool Log::Initialized = false;
 char* Log::Buffer = nullptr;
 size_t Log::BufferSize = 0;
 LogCallback Log::Callback;
+LogSimpleCallback Log::SimpleCallback;
 
 #if WIN32 || LINUX
 #define USING_COLOR_CODES 1
@@ -81,6 +82,10 @@ void Log::SetCallback(LogCallback callback) {
 	Log::Callback = callback;
 }
 
+void Log::SetSimpleCallback(LogSimpleCallback callback) {
+	Log::SimpleCallback = callback;
+}
+
 void Log::Close() {
 	if (Initialized) {
 		return;
@@ -88,6 +93,7 @@ void Log::Close() {
 
 	Initialized = false;
 	Callback = nullptr;
+	SimpleCallback = nullptr;
 
 	if (File) {
 		fclose(File);
@@ -300,7 +306,11 @@ void Log::PrintSimple(const char* format, ...) {
 
 	PRINT_VARIADIC_ARGS(format);
 
-	if (Log::Callback) {
+	if (Log::SimpleCallback) {
+		Log::SimpleCallback(Buffer);
+		return;
+	}
+	else if (Log::Callback) {
 		Log::HandleCallback(LOG_INFO, Buffer);
 		return;
 	}

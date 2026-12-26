@@ -8,6 +8,7 @@
 namespace hsl {
 
 typedef void (*LogCallback)(int level, const char* text);
+typedef void (*LogSimpleCallback)(const char* text);
 
 class Log {
 private:
@@ -17,6 +18,7 @@ private:
 	static size_t BufferSize;
 
 	static LogCallback Callback;
+	static LogSimpleCallback SimpleCallback;
 
 	static bool ResizeBuffer(int written_chars);
 
@@ -41,6 +43,7 @@ public:
 	static bool IsLoggingToFile();
 	static void SetLogLevel(int sev);
 	static void SetCallback(LogCallback callback);
+	static void SetSimpleCallback(LogSimpleCallback callback); // If set, used by PrintSimple instead of the log callback
 	static void Print(int sev, const char* format, ...);
 	static void PrintSimple(const char* format, ...);
 	static void Write(const char* format, ...);
