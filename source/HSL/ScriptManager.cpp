@@ -142,6 +142,7 @@ ScriptManager::~ScriptManager() {
 	}
 
 	delete Strings;
+	Strings = nullptr;
 
 #ifdef HSL_LIBRARY
 	ClassExistenceHandler = NULL;
@@ -234,6 +235,16 @@ ScriptManager::~ScriptManager() {
 		SourceFiles = NULL;
 	}
 #endif
+#else
+	// There's no garbage collector here, so free every object
+	while (RootObject) {
+		Obj* object = RootObject;
+		RootObject = object->Next;
+		if (object->Type == OBJ_FUNCTION) {
+			FreeFunction(object);
+		}
+		DestroyObject(object);
+	}
 #endif
 
 	if (ImplArray) {
@@ -1090,10 +1101,8 @@ Obj* ScriptManager::AllocateObject(size_t size, ObjType type) {
 	Obj* object = (Obj*)MEMORY_CALLOC(1, size);
 	object->Size = size;
 	object->Type = type;
-#ifdef HSL_VM
 	object->Next = RootObject;
 	RootObject = object;
-#endif
 
 	return object;
 }
@@ -1152,7 +1161,7 @@ ObjString* ScriptManager::CopyString(const char* chars, size_t length) {
 
 	heapChars[length] = '\0';
 
-	return AllocateString(heapChars, length);
+	return TakeString(heapChars, length);
 }
 ObjString* ScriptManager::CopyString(const char* chars) {
 	return CopyString(chars, strlen(chars));
@@ -1169,7 +1178,7 @@ ObjString* ScriptManager::CopyString(ObjString* string) {
 	memcpy(heapChars, string->Chars, string->Length);
 	heapChars[string->Length] = '\0';
 
-	return AllocateString(heapChars, string->Length);
+	return TakeString(heapChars, string->Length);
 }
 
 #ifdef HSL_VM

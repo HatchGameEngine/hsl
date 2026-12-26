@@ -65,7 +65,6 @@ public:
 	bool HasWithIteratorHandler = false;
 	char* LastCompileError = nullptr;
 #endif
-	Obj* RootObject = nullptr;
 	HashMap<VMValue>* Globals = nullptr;
 	VMThread Threads[MAX_VM_THREADS];
 	Uint32 ThreadCount = 0;
@@ -83,6 +82,7 @@ public:
 	SDL_mutex* GlobalLock = nullptr;
 #endif
 
+	Obj* RootObject = nullptr;
 	HashMap<VMValue>* Constants = nullptr;
 
 	ankerl::unordered_dense::map<std::string_view, ObjString*>* Strings = nullptr;

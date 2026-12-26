@@ -94,17 +94,21 @@ void Chunk::Free() {
 		Constants->clear();
 		Constants->shrink_to_fit();
 		delete Constants;
+		Constants = nullptr;
 	}
 
 	if (Breakpoints) {
 		MEMORY_FREE(Breakpoints);
+		Breakpoints = nullptr;
 	}
 
 	if (Locals) {
 		DeleteLocals(Locals);
+		Locals = nullptr;
 	}
 	if (ModuleLocals) {
 		DeleteLocals(ModuleLocals);
+		ModuleLocals = nullptr;
 	}
 
 #if USING_VM_FUNCPTRS
