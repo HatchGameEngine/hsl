@@ -46,7 +46,8 @@ enum Precedence {
 
 enum ExprContext {
 	EXPRCONTEXT_VALUE,
-	EXPRCONTEXT_LOCATION
+	EXPRCONTEXT_LOCATION,
+	EXPRCONTEXT_NEW_OPERATOR
 };
 
 class Compiler;
@@ -85,6 +86,14 @@ enum FunctionType {
 
 class ScriptManager;
 
+struct CompilerDiagnostic {
+	bool IsError;
+	int Line;
+	size_t Offset;
+	size_t Length;
+	std::string Message;
+};
+
 class Compiler {
 private:
 	void WarnVariablesUnusedUnset();
@@ -101,6 +110,7 @@ public:
 	static HashMap<Token>* TokenMap;
 	static bool DoLogging;
 	static CompilerSettings Settings;
+	static std::vector<CompilerDiagnostic>* Diagnostics; // If set, errors and warnings are added to this list, and warnings are not printed
 	CompilerSettings CurrentSettings;
 	ScriptManager* Manager = nullptr;
 	ObjFunction* Function = nullptr;
@@ -152,6 +162,7 @@ public:
 	void ConsumeToken(int type, const char* message);
 	void ConsumeIdentifier(const char* message);
 	bool ReportError(int line, int pos, bool fatal, const char* string, ...);
+	void AddDiagnostic(Token* token, const char* message, bool fatal);
 	void ErrorAt(Token* token, const char* message, bool fatal);
 	void Error(const char* message);
 	void ErrorAtCurrent(const char* message);

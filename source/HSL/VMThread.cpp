@@ -1469,7 +1469,7 @@ int VMThread::RunInstruction() {
 			}
 
 			// Add iterator
-			*frame->WithIteratorStackTop = (WithIter){
+			*frame->WithIteratorStackTop = WithIter{
 				NULL, NULL, startIndex, NULL, receiverSlot};
 			frame->WithIteratorStackTop++;
 
