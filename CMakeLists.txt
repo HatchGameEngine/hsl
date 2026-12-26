@@ -41,6 +41,7 @@ option(BUILD_HSL_PROGRAM "Build hsl program" ON)
 option(BUILD_HSLC_PROGRAM "Build hslc program" ON)
 option(BUILD_LIBHSL "Build libhsl" ON)
 option(BUILD_STATIC_LIBHSL "Build libhsl statically" OFF)
+option(BUILD_LIBHSLC "Build libhslc" OFF)
 
 option(ENABLE_USING_LINENOISE "Use linenoise-ng for the CLI" ON)
 option(ENABLE_HAVE_NANOPRINTF "Build with nanoprintf" ON)
@@ -216,6 +217,26 @@ if(BUILD_HSLC_PROGRAM)
     target_compile_definitions(hslc PRIVATE "-DGIT_COMMIT_HASH=\"${GIT_COMMIT_HASH}\"")
   endif()
   target_include_directories(hslc PUBLIC
+    source
+    third_party
+  )
+endif()
+
+# HSL compiler without the VM
+if(BUILD_LIBHSLC)
+  add_library(libhslc STATIC
+    ${HSL_MAIN_SOURCES}
+    ${HSL_COMPILER_SOURCES}
+    source/Main.cpp
+  )
+
+  set_target_properties(libhslc PROPERTIES OUTPUT_NAME hslc)
+
+  target_compile_definitions(libhslc
+    PUBLIC -DHSL_COMPILER -DNO_SCRIPT_COMPILING
+    PRIVATE -DTARGET_NAME=\"libhslc\"
+  )
+  target_include_directories(libhslc PUBLIC
     source
     third_party
   )
