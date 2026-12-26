@@ -1,4 +1,4 @@
-#if WIN32
+#ifdef _WIN32
 #include <windows.h>
 #else
 #include <sys/stat.h>
@@ -12,9 +12,9 @@ namespace hsl {
 
 FileStream* FileStream::New(const char* filename, const char* access) {
 	// Cannot open file stream if there is a directory with that name.
-#if WIN32
+#ifdef _WIN32
 	DWORD ftyp = GetFileAttributesA(filename);
-	if (ftyp == INVALID_FILE_ATTRIBUTES || ftyp & FILE_ATTRIBUTE_DIRECTORY) {
+	if (ftyp != INVALID_FILE_ATTRIBUTES && (ftyp & FILE_ATTRIBUTE_DIRECTORY)) {
 		return nullptr;
 	}
 #else

@@ -1,6 +1,8 @@
 #include <IO/TerminalInput.h>
 
 #include <algorithm>
+#include <iostream>
+#include <string>
 
 #ifdef USING_LINENOISE
 #include "../third_party/linenoise-ng/linenoise.h"

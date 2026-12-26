@@ -1147,9 +1147,13 @@ bool VMThreadDebugger::PrintSourceLineAndPosition(const char* sourceFilename, in
 
 	return true;
 }
-#else
-void VMThreadDebugger::Initialize() {}
-void VMThreadDebugger::Dispose() {}
-#endif
 
 }
+#else
+namespace hsl {
+
+void VMThreadDebugger::Initialize() {}
+void VMThreadDebugger::Dispose() {}
+
+}
+#endif
