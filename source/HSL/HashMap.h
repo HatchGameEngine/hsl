@@ -1,5 +1,5 @@
-#ifndef HASHMAP_H
-#define HASHMAP_H
+#ifndef HSL_HASHMAP_H
+#define HSL_HASHMAP_H
 
 #include <Includes/Types.h>
 

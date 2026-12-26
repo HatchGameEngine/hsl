@@ -1,5 +1,5 @@
-#ifndef TOKEN_H
-#define TOKEN_H
+#ifndef HSL_TOKEN_H
+#define HSL_TOKEN_H
 
 #include <string>
 

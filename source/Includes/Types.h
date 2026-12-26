@@ -1,5 +1,5 @@
-#ifndef STANDARDLIBS_H
-#define STANDARDLIBS_H
+#ifndef INCLUDES_TYPES_H
+#define INCLUDES_TYPES_H
 
 #include <cstdint>
 #include <cstddef>
@@ -23,4 +23,4 @@ typedef int64_t Sint64;
 #define UNIX __unix__
 #endif
 
-#endif // STANDARDLIBS_H
+#endif // INCLUDES_TYPES_H
