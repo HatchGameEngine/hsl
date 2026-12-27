@@ -1,3 +1,4 @@
+#include <HSL/Bytecode.h>
 #include <HSL/BytecodeDebugger.h>
 #include <HSL/CompilerSettings.h>
 #include <HSL/ScriptManager.h>
@@ -100,6 +101,8 @@ void InitSubsystems() {
 	Clock::Init();
 #endif
 
+	Bytecode::MakeOpcodeInfo();
+
 #ifdef HSL_COMPILER
 	Compiler::Init();
 #endif
@@ -119,6 +122,8 @@ void DisposeSubsystems() {
 #ifdef VM_DEBUG
 	VMThreadDebugger::Dispose();
 #endif
+
+	Bytecode::FreeOpcodeInfo();
 
 	Log::Close();
 }
@@ -364,6 +369,8 @@ bool CompilerMain(const char* inputFilename, const char* outputFilename) {
 	try {
 		didCompile = compiler->Compile(SourceFilename, code, memStream);
 	} catch (const CompilerErrorException& error) {
+		compiler->ShowWarnings();
+
 		Log::Print(Log::LOG_ERROR, "%s", error.what());
 	}
 

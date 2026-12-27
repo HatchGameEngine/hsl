@@ -908,6 +908,8 @@ ObjModule* ScriptManager::CompileAndLoad(VMThread* thread, Compiler* compiler, c
 	try {
 		didCompile = compiler->Compile(filename, code, memStream);
 	} catch (const CompilerErrorException& error) {
+		compiler->ShowWarnings();
+
 		memStream->Close();
 
 		throw error;
