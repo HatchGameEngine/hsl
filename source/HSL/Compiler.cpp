@@ -867,6 +867,11 @@ void Compiler::WarningAt(Token& location, const char* message, bool showToken) {
 		return;
 	}
 
+	if (Diagnostics) {
+		AddDiagnostic(&location, message, false);
+		return;
+	}
+
 	Warnings->push_back({location, std::string(message), std::string(Function->Name), ClassName, true, showToken});
 }
 void Compiler::WarningInFunction(Token* location, bool showLocation, const char* format, ...) {
@@ -888,6 +893,11 @@ void Compiler::WarningInFunction(Token* location, bool showLocation, const char*
 
 	if (location != nullptr) {
 		token = *location;
+	}
+
+	if (Diagnostics) {
+		AddDiagnostic(&token, message, false);
+		return;
 	}
 
 	Warnings->push_back({token, std::string(message), std::string(Function->Name), ClassName, showLocation, showLocation});
@@ -1103,6 +1113,14 @@ void Compiler::WarnVariablesUnusedUnset() {
 
 		if (temp[0] == '\0') {
 			continue;
+		}
+
+		// Diagnostics already have the line, so it isn't needed in the message
+		if (Diagnostics) {
+			snprintf(temp,
+				sizeof(temp),
+				warning.IsUnused ? "Variable '%s' is unused." : "Variable '%s' can be const.",
+				token.c_str());
 		}
 
 		WarningInFunction(&warning.Location, false, temp);
