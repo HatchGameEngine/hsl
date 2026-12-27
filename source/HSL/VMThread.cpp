@@ -663,6 +663,38 @@ bool VMThread::DoJumpBack(CallFrame* frame, int offset) {
 	{ frame->IP -= offset; }
 #endif
 
+// If both values have the same type, they don't need to be converted
+#define NUMBER_OPERATION(op) \
+	{ \
+		VMValue* a = StackTop - 2; \
+		VMValue* b = StackTop - 1; \
+		if (a->Type == VAL_INTEGER && b->Type == VAL_INTEGER) { \
+			a->as.Value.Integer = a->as.Value.Integer op b->as.Value.Integer; \
+			StackTop--; \
+			VM_BREAK; \
+		} \
+		if (a->Type == VAL_DECIMAL && b->Type == VAL_DECIMAL) { \
+			a->as.Value.Decimal = a->as.Value.Decimal op b->as.Value.Decimal; \
+			StackTop--; \
+			VM_BREAK; \
+		} \
+	}
+#define COMPARE_OPERATION(op) \
+	{ \
+		VMValue* a = StackTop - 2; \
+		VMValue* b = StackTop - 1; \
+		if (a->Type == VAL_INTEGER && b->Type == VAL_INTEGER) { \
+			a->as.Value.Integer = a->as.Value.Integer op b->as.Value.Integer; \
+			StackTop--; \
+			VM_BREAK; \
+		} \
+		if (a->Type == VAL_DECIMAL && b->Type == VAL_DECIMAL) { \
+			*a = INTEGER_VAL(a->as.Value.Decimal op b->as.Value.Decimal); \
+			StackTop--; \
+			VM_BREAK; \
+		} \
+	}
+
 int VMThread::RunInstruction() {
 #if USING_VM_FUNCPTRS
 #define VM_START(ins) \
@@ -1315,7 +1347,8 @@ int VMThread::RunInstruction() {
 	}
 	VM_CASE(OP_JUMP_IF_FALSE) {
 		Sint32 offset = ReadSInt16(frame);
-		if (Value::Falsey(Peek(0))) {
+		VMValue* value = StackTop - 1;
+		if (value->Type == VAL_INTEGER ? value->as.Value.Integer == 0 : Value::Falsey(*value)) {
 			JUMP(offset);
 		}
 		VM_BREAK;
@@ -1323,14 +1356,17 @@ int VMThread::RunInstruction() {
 
 	// Numeric Operations
 	VM_CASE(OP_ADD) {
+		NUMBER_OPERATION(+);
 		Push(Values_Plus());
 		VM_BREAK;
 	}
 	VM_CASE(OP_SUBTRACT) {
+		NUMBER_OPERATION(-);
 		Push(Values_Minus());
 		VM_BREAK;
 	}
 	VM_CASE(OP_MULTIPLY) {
+		NUMBER_OPERATION(*);
 		Push(Values_Multiply());
 		VM_BREAK;
 	}
@@ -1395,26 +1431,32 @@ int VMThread::RunInstruction() {
 	}
 	// Equality and Comparison Operators
 	VM_CASE(OP_EQUAL) {
+		COMPARE_OPERATION(==);
 		Push(INTEGER_VAL(Value::SortaEqual(Pop(), Pop())));
 		VM_BREAK;
 	}
 	VM_CASE(OP_EQUAL_NOT) {
+		COMPARE_OPERATION(!=);
 		Push(INTEGER_VAL(!Value::SortaEqual(Pop(), Pop())));
 		VM_BREAK;
 	}
 	VM_CASE(OP_LESS) {
+		COMPARE_OPERATION(<);
 		Push(Values_LessThan());
 		VM_BREAK;
 	}
 	VM_CASE(OP_GREATER) {
+		COMPARE_OPERATION(>);
 		Push(Values_GreaterThan());
 		VM_BREAK;
 	}
 	VM_CASE(OP_LESS_EQUAL) {
+		COMPARE_OPERATION(<=);
 		Push(Values_LessThanOrEqual());
 		VM_BREAK;
 	}
 	VM_CASE(OP_GREATER_EQUAL) {
+		COMPARE_OPERATION(>=);
 		Push(Values_GreaterThanOrEqual());
 		VM_BREAK;
 	}
@@ -2048,7 +2090,15 @@ void VMThread::StoreIndirect(const VMValue& location, const VMValue* at, const V
 
 void VMThread::RunInstructionSet() {
 	while (true) {
+#if USING_VM_FUNCPTRS && !defined(VM_DEBUG) && !defined(VM_DEBUG_INSTRUCTIONS)
+		// Same as RunInstruction, but without the extra function calls
+		CallFrame* frame = &Frames[FrameCount - 1];
+		frame->IPLast = frame->IP++;
+		OpcodeFunc func = (*frame->OpcodeFunctions++);
+		int ret = (this->*func)(frame);
+#else
 		int ret = RunInstruction();
+#endif
 		if (ret != INTERPRET_OK) {
 			return;
 		}
