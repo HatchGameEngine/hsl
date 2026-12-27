@@ -471,21 +471,6 @@ void ScriptManager::OnDestroyObject(Obj* object) {}
 // #endregion
 
 // #region GlobalFuncs
-bool ScriptManager::Lock() {
-#if defined(USE_SDL)
-	return SDL_LockMutex(GlobalLock) == 0;
-#else
-	return LockScriptManager((void*)this);
-#endif
-}
-bool ScriptManager::Unlock() {
-#if defined(USE_SDL)
-	return SDL_UnlockMutex(GlobalLock) == 0;
-#else
-	return UnlockScriptManager((void*)this);
-#endif
-}
-
 #ifdef HSL_VM
 void ScriptManager::DefineMethod(VMThread* thread, ObjFunction* function, Uint32 hash) {
 	VMValue methodValue = OBJECT_VAL(function);

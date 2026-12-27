@@ -174,22 +174,6 @@ void SetScriptsDirectory(const char* path) {
 	ScriptsDirectory = std::string(path);
 }
 
-bool LockScriptManager(void* manager) {
-	if (!LockFunction || !UnlockFunction) {
-		return true;
-	}
-
-	return LockFunction((hsl_Context*)manager);
-}
-
-bool UnlockScriptManager(void* manager) {
-	if (!LockFunction || !UnlockFunction) {
-		return true;
-	}
-
-	return UnlockFunction((hsl_Context*)manager);
-}
-
 void SetScriptManagerLockFunction(hsl_LockFunction function) {
 	LockFunction = function;
 }

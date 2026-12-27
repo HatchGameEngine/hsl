@@ -22,9 +22,7 @@
 #include <HSL/Compiler.h>
 #endif
 
-#ifdef HSL_LIBRARY
 #include <HSL/API.h>
-#endif
 
 #ifdef USE_SDL
 #include <SDL2/SDL.h>
@@ -35,6 +33,9 @@ namespace hsl {
 #define OBJECTS_DIR_NAME "Objects/"
 
 #define MAX_VM_THREADS 8
+
+extern hsl_LockFunction LockFunction;
+extern hsl_UnlockFunction UnlockFunction;
 
 class ScriptManager {
 private:
@@ -140,8 +141,28 @@ public:
 #endif
 	static void Init();
 	static void Dispose();
-	bool Lock();
-	bool Unlock();
+	bool Lock() {
+#if defined(USE_SDL)
+		return SDL_LockMutex(GlobalLock) == 0;
+#else
+		if (!LockFunction || !UnlockFunction) {
+			return true;
+		}
+
+		return LockFunction((hsl_Context*)this);
+#endif
+	}
+	bool Unlock() {
+#if defined(USE_SDL)
+		return SDL_UnlockMutex(GlobalLock) == 0;
+#else
+		if (!LockFunction || !UnlockFunction) {
+			return true;
+		}
+
+		return UnlockFunction((hsl_Context*)this);
+#endif
+	}
 #ifdef HSL_VM
 	VMThread* NewThread();
 	void DisposeThread(VMThread* thread);
