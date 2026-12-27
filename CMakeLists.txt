@@ -59,6 +59,7 @@ set(HSL_MAIN_SOURCES
   source/HSL/TypeImpl/FunctionImpl.cpp
   source/HSL/TypeImpl/InstanceImpl.cpp
   source/HSL/TypeImpl/MapImpl.cpp
+  source/HSL/TypeImpl/NativeFunctionImpl.cpp
   source/HSL/TypeImpl/StreamImpl.cpp
   source/HSL/TypeImpl/StringImpl.cpp
   source/HSL/TypeImpl/TypeImpl.cpp

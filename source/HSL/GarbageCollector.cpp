@@ -41,6 +41,9 @@ void GarbageCollector::Collect(bool doLog) {
 		}
 	}
 
+	// Mark roots that aren't known by the VM
+	Manager->MarkRoots(this);
+
 	// Mark global roots
 	GrayHashMap(Manager->Globals);
 
@@ -78,6 +81,19 @@ void GarbageCollector::Collect(bool doLog) {
 
 	int objectTypeFreed[MAX_OBJ_TYPE] = {0};
 	int objectTypeCounts[MAX_OBJ_TYPE] = {0};
+
+	// Remove interned strings that were not marked
+	if (Manager->Strings) {
+		for (auto it = Manager->Strings->begin(); it != Manager->Strings->end();) {
+			ObjString* string = (ObjString*)it->second;
+			if (!string->Object.IsDark) {
+				it = Manager->Strings->erase(it);
+			}
+			else {
+				it++;
+			}
+		}
+	}
 
 	// Collect the white objects
 	Obj** object = &Manager->RootObject;
@@ -213,6 +229,12 @@ void GarbageCollector::BlackenObject(Obj* object) {
 	case OBJ_NATIVE_INSTANCE: {
 		ObjInstance* instance = (ObjInstance*)object;
 		GrayHashMap(instance->Fields);
+		break;
+	}
+	case OBJ_ENTITY: {
+		ObjInstance* instance = (ObjInstance*)object;
+		GrayHashMap(instance->Fields);
+		Manager->MarkEntity(this, object);
 		break;
 	}
 	case OBJ_ARRAY: {

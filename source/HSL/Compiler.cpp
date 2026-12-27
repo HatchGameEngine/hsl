@@ -2670,8 +2670,6 @@ void Compiler::GetBlockStatement() {
 	ConsumeToken(TOKEN_RIGHT_BRACE, "Expected '}' after block.");
 }
 void Compiler::GetWithStatement() {
-	enum { WITH_STATE_INIT, WITH_STATE_ITERATE, WITH_STATE_FINISH, WITH_STATE_INIT_SLOTTED };
-
 	bool useOther = true;
 	bool useOtherSlot = false;
 	bool hasThis = HasThis();

@@ -435,10 +435,14 @@ struct ObjInstance {
 };
 struct ObjBoundMethod {
 	Obj Object;
-	ObjFunction* Method;
+	Obj* Method; // Can be either an ObjFunction or an ObjNative
 	VMValue* Arguments;
 	Uint8 ArgumentCount;
 	bool HasReceiver;
+
+	bool IsBoundToNative() {
+		return Method->Type == OBJ_NATIVE_FUNCTION;
+	}
 };
 struct ObjArray {
 	Obj Object;
@@ -503,6 +507,13 @@ static inline bool IsNativeInstance(VMValue value, const char* className) {
 static inline bool HasInitializer(ObjClass* klass) {
 	return !IS_NULL(klass->Initializer);
 }
+
+enum WithState {
+	WITH_STATE_INIT,
+	WITH_STATE_ITERATE,
+	WITH_STATE_FINISH,
+	WITH_STATE_INIT_SLOTTED
+};
 
 struct WithIter {
 	void* entity;
