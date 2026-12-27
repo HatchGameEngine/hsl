@@ -539,6 +539,7 @@ void ParseArgs(int argc, char* args[]) {
 				OutputFilename = args[i];
 			}
 		}
+		else
 #endif
 		if (arg == "--source-filename") {
 			if (i + 1 < argc && nextArg != "--") {
@@ -562,9 +563,10 @@ void ParseArgs(int argc, char* args[]) {
 		else if (arg == "--no-source-filename") {
 			WriteSourceFilename = false;
 		}
+		else
 #endif
 #ifdef HSL_STANDALONE_RUNNER
-		if (arg == "--no-execution") {
+		if (arg == "--no-exec") {
 			ExecuteCode = false;
 		}
 		else if (arg == "--print-chunks") {
@@ -583,16 +585,19 @@ void ParseArgs(int argc, char* args[]) {
 				exit(-1);
 			}
 		}
+		else
 #endif
 #ifdef HSL_STANDALONE_REPL
 		if (arg == "--repl") {
 			StartREPL = true;
 		}
+		else
 #endif
 #ifdef VM_DEBUG
 		if (arg == "--debugger") {
 			StartDebugger = true;
 		}
+		else
 #endif
 #ifdef USE_LOG_FILE
 		if (arg == "--log") {
@@ -605,6 +610,7 @@ void ParseArgs(int argc, char* args[]) {
 				exit(-1);
 			}
 		}
+		else
 #endif
 		if (arg == "-h" || arg == "--help") {
 			PrintHelp();
