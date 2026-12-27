@@ -1977,7 +1977,7 @@ int VMThread::RunInstruction() {
 	}
 	VM_CASE(OP_COPY_AND_LOAD_INDIRECT) {
 		if (!IS_LOCATION(Peek(0))) {
-			ThrowRuntimeError(false, "Cannot indirectly load from value.");
+			ThrowRuntimeError("Cannot indirectly load from value.");
 			Push(NULL_VAL);
 			VM_BREAK;
 		}
