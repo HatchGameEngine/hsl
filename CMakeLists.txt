@@ -71,6 +71,7 @@ set(HSL_MAIN_SOURCES
   source/IO/Stream.cpp
   source/IO/TerminalInput.cpp
   source/Utilities/Log.cpp
+  source/Utilities/Memory.cpp
   source/Utilities/PrintBuffer.cpp
   source/Utilities/StringUtils.cpp
 )
