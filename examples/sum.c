@@ -1,3 +1,4 @@
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <libhsl.h>
@@ -33,9 +34,9 @@ struct hsl_Thread* load_code(struct hsl_Context* context, const char* code) {
 		return NULL;
 	}
 
-	struct hsl_Thread* thread = hsl_new_thread(context);
+	struct hsl_Thread* thread = hsl_thread_new(context);
 	if (thread == NULL) {
-		printf("hsl_new_thread failed\n");
+		printf("hsl_thread_new failed\n");
 		return NULL;
 	}
 
@@ -66,7 +67,7 @@ int main(int argc, char** argv) {
 	}
 
 	// Create context
-	struct hsl_Context* context = hsl_new_context();
+	struct hsl_Context* context = hsl_context_new();
 	if (!context) {
 		printf("Could not create context\n");
 		hsl_finish();
@@ -76,16 +77,16 @@ int main(int argc, char** argv) {
 	// Create thread
 	struct hsl_Thread* thread = load_code(context, code);
 	if (!thread) {
-		hsl_free_context(context);
+		hsl_context_free(context);
 		hsl_finish();
 		return -1;
 	}
 
 	// Get "sum" function
-	struct hsl_Object* function = hsl_get_global_as_object(context, "sum");
+	struct hsl_Object* function = hsl_global_as_object(context, "sum");
 	if (!function) {
 		printf("Could not get \"sum\" function\n");
-		hsl_free_context(context);
+		hsl_context_free(context);
 		hsl_finish();
 		return -1;
 	}
@@ -114,10 +115,10 @@ int main(int argc, char** argv) {
 	array = hsl_array_new_from_stack(thread, 3);
 
 	// Sum array values
-	function = hsl_get_global_as_object(context, "sum_array_values");
+	function = hsl_global_as_object(context, "sum_array_values");
 	if (!function) {
 		printf("Could not get \"sum_array_values\" function\n");
-		hsl_free_context(context);
+		hsl_context_free(context);
 		hsl_finish();
 		return -1;
 	}
@@ -129,8 +130,8 @@ int main(int argc, char** argv) {
 	printf("Result: %d\n", hsl_value_as_integer(result));
 
 	// Finish
-	hsl_free_thread(thread);
-	hsl_free_context(context);
+	hsl_thread_free(thread);
+	hsl_context_free(context);
 	hsl_finish();
 
 	return 0;
