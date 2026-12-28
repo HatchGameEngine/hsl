@@ -1,5 +1,5 @@
-#ifndef ORDEREDHASHMAP_H
-#define ORDEREDHASHMAP_H
+#ifndef HSL_ORDEREDHASHMAP_H
+#define HSL_ORDEREDHASHMAP_H
 
 #include <HSL/HashMap.h>
 

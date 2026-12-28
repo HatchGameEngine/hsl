@@ -159,31 +159,34 @@ void VMThread::MakeErrorMessage(PrintBuffer* buffer, const char* errorString) {
 		PrintStackTrace(buffer);
 	}
 	else if (IS_OBJECT(FunctionToInvoke)) {
-		if (IS_NATIVE_FUNCTION(FunctionToInvoke) || IS_API_NATIVE_FUNCTION(FunctionToInvoke)) {
-			buffer_printf(
-				buffer, "While calling native function:\n\n    %s\n", errorString);
+		Obj* callable = NULL;
+
+		switch (OBJECT_TYPE(FunctionToInvoke)) {
+		case OBJ_FUNCTION:
+		case OBJ_NATIVE_FUNCTION:
+		case OBJ_API_NATIVE_FUNCTION:
+			callable = AS_OBJECT(FunctionToInvoke);
+			break;
+		case OBJ_BOUND_METHOD:
+			callable = AS_BOUND_METHOD(FunctionToInvoke)->Method;
+			break;
+		default:
+			break;
+		}
+
+		if (callable == NULL) {
+			buffer_printf(buffer, "While calling value");
+		}
+		else if (callable->Type == OBJ_FUNCTION) {
+			ObjFunction* function = (ObjFunction*)callable;
+			std::string functionName = GetFunctionName(function);
+			buffer_printf(buffer,
+				"While calling %s of %s",
+				functionName.c_str(),
+				GetModuleName(function->Module));
 		}
 		else {
-			ObjFunction* function = NULL;
-
-			if (OBJECT_TYPE(FunctionToInvoke) == OBJ_BOUND_METHOD) {
-				ObjBoundMethod* bound = AS_BOUND_METHOD(FunctionToInvoke);
-				function = bound->Method;
-			}
-			else if (OBJECT_TYPE(FunctionToInvoke) == OBJ_FUNCTION) {
-				function = AS_FUNCTION(FunctionToInvoke);
-			}
-
-			if (function) {
-				std::string functionName = GetFunctionName(function);
-				buffer_printf(buffer,
-					"While calling %s of %s",
-					functionName.c_str(),
-					GetModuleName(function->Module));
-			}
-			else {
-				buffer_printf(buffer, "While calling value");
-			}
+			buffer_printf(buffer, "While calling native function");
 		}
 
 		if (errorString) {
@@ -224,7 +227,7 @@ int VMThread::Error(const char* errorString, bool fatal) {
 #endif
 
 #ifdef HSL_LIBRARY
-	hsl_ErrorResponse result = HandleVMRuntimeError(Manager, fatal ? HSL_FATAL_ERROR : HSL_RUNTIME_ERROR, std::string(textBuffer));
+	hsl_ErrorResponse result = Manager->HandleRuntimeError(this, fatal ? HSL_FATAL_ERROR : HSL_RUNTIME_ERROR, textBuffer);
 	if (result == HSL_ERROR_RES_CONTINUE) {
 		errResult = ERROR_RES_CONTINUE;
 	}
@@ -278,7 +281,7 @@ int VMThread::ShowErrorFromScript(const char* errorString, bool detailed) {
 #endif
 
 #ifdef HSL_LIBRARY
-	hsl_ErrorResponse result = HandleVMRuntimeError(Manager, HSL_SCRIPT_ERROR, std::string(textBuffer));
+	hsl_ErrorResponse result = Manager->HandleRuntimeError(this, HSL_SCRIPT_ERROR, textBuffer);
 	if (result == HSL_ERROR_RES_CONTINUE) {
 		errResult = ERROR_RES_CONTINUE;
 	}
@@ -324,6 +327,8 @@ void VMThread::Breakpoint(VMThreadBreakpoint* breakpoint) {
 	CallFrame* frame = &Frames[FrameCount - 1];
 	ObjFunction* function = frame->Function;
 
+	Manager->OnBreakpointEnter(this);
+
 	VMThreadDebugger* debugger = new VMThreadDebugger(this);
 
 	printf("Breakpoint hit");
@@ -355,6 +360,8 @@ void VMThread::Breakpoint(VMThreadBreakpoint* breakpoint) {
 	printf("Resuming execution.\n");
 
 	delete debugger;
+
+	Manager->OnBreakpointExit(this);
 }
 bool VMThread::ShowBranchLimitMessage(const char* errorMessage, ...) {
 	bool errResult = true;
@@ -384,13 +391,8 @@ bool VMThread::ShowBranchLimitMessage(const char* errorMessage, ...) {
 	PrintStack();
 #endif
 
-	if (InstructionIgnoreMap[000000001]) {
-		MEMORY_FREE(textBuffer);
-		return false;
-	}
-
 #ifdef HSL_LIBRARY
-	hsl_ErrorResponse result = HandleVMRuntimeError(Manager, HSL_HIT_BRANCH_LIMIT, std::string(textBuffer));
+	hsl_ErrorResponse result = Manager->HandleRuntimeError(this, HSL_HIT_BRANCH_LIMIT, textBuffer);
 	if (result == HSL_ERROR_RES_EXIT) {
 		errResult = false;
 	}
@@ -661,6 +663,38 @@ bool VMThread::DoJumpBack(CallFrame* frame, int offset) {
 	{ frame->IP -= offset; }
 #endif
 
+// If both values have the same type, they don't need to be converted
+#define NUMBER_OPERATION(op) \
+	{ \
+		VMValue* a = StackTop - 2; \
+		VMValue* b = StackTop - 1; \
+		if (a->Type == VAL_INTEGER && b->Type == VAL_INTEGER) { \
+			a->as.Value.Integer = a->as.Value.Integer op b->as.Value.Integer; \
+			StackTop--; \
+			VM_BREAK; \
+		} \
+		if (a->Type == VAL_DECIMAL && b->Type == VAL_DECIMAL) { \
+			a->as.Value.Decimal = a->as.Value.Decimal op b->as.Value.Decimal; \
+			StackTop--; \
+			VM_BREAK; \
+		} \
+	}
+#define COMPARE_OPERATION(op) \
+	{ \
+		VMValue* a = StackTop - 2; \
+		VMValue* b = StackTop - 1; \
+		if (a->Type == VAL_INTEGER && b->Type == VAL_INTEGER) { \
+			a->as.Value.Integer = a->as.Value.Integer op b->as.Value.Integer; \
+			StackTop--; \
+			VM_BREAK; \
+		} \
+		if (a->Type == VAL_DECIMAL && b->Type == VAL_DECIMAL) { \
+			*a = INTEGER_VAL(a->as.Value.Decimal op b->as.Value.Decimal); \
+			StackTop--; \
+			VM_BREAK; \
+		} \
+	}
+
 int VMThread::RunInstruction() {
 #if USING_VM_FUNCPTRS
 #define VM_START(ins) \
@@ -768,7 +802,8 @@ int VMThread::RunInstruction() {
 		VM_ADD_DISPATCH(OP_LOCATION_SUPER_PROPERTY),
 		VM_ADD_DISPATCH(OP_LOCATION_ELEMENT),
 		VM_ADD_DISPATCH(OP_LOAD_INDIRECT),
-		VM_ADD_DISPATCH(OP_STORE_INDIRECT)
+		VM_ADD_DISPATCH(OP_STORE_INDIRECT),
+		VM_ADD_DISPATCH(OP_COPY_AND_LOAD_INDIRECT)
 	};
 #define VM_START(ins) \
 	goto* dispatch_table[(ins)]; \
@@ -1278,11 +1313,7 @@ int VMThread::RunInstruction() {
 		buffer.BufferSize = 64;
 		ValuePrinter::Print(&buffer, v);
 
-#if HSL_LIBRARY
-		printf("%s\n", textBuffer);
-#else
-		Log::PrintSimple("%s\n", textBuffer);
-#endif
+		Manager->Print(textBuffer);
 
 		MEMORY_FREE(textBuffer);
 
@@ -1316,7 +1347,8 @@ int VMThread::RunInstruction() {
 	}
 	VM_CASE(OP_JUMP_IF_FALSE) {
 		Sint32 offset = ReadSInt16(frame);
-		if (Value::Falsey(Peek(0))) {
+		VMValue* value = StackTop - 1;
+		if (value->Type == VAL_INTEGER ? value->as.Value.Integer == 0 : Value::Falsey(*value)) {
 			JUMP(offset);
 		}
 		VM_BREAK;
@@ -1324,14 +1356,17 @@ int VMThread::RunInstruction() {
 
 	// Numeric Operations
 	VM_CASE(OP_ADD) {
+		NUMBER_OPERATION(+);
 		Push(Values_Plus());
 		VM_BREAK;
 	}
 	VM_CASE(OP_SUBTRACT) {
+		NUMBER_OPERATION(-);
 		Push(Values_Minus());
 		VM_BREAK;
 	}
 	VM_CASE(OP_MULTIPLY) {
+		NUMBER_OPERATION(*);
 		Push(Values_Multiply());
 		VM_BREAK;
 	}
@@ -1396,26 +1431,32 @@ int VMThread::RunInstruction() {
 	}
 	// Equality and Comparison Operators
 	VM_CASE(OP_EQUAL) {
+		COMPARE_OPERATION(==);
 		Push(INTEGER_VAL(Value::SortaEqual(Pop(), Pop())));
 		VM_BREAK;
 	}
 	VM_CASE(OP_EQUAL_NOT) {
+		COMPARE_OPERATION(!=);
 		Push(INTEGER_VAL(!Value::SortaEqual(Pop(), Pop())));
 		VM_BREAK;
 	}
 	VM_CASE(OP_LESS) {
+		COMPARE_OPERATION(<);
 		Push(Values_LessThan());
 		VM_BREAK;
 	}
 	VM_CASE(OP_GREATER) {
+		COMPARE_OPERATION(>);
 		Push(Values_GreaterThan());
 		VM_BREAK;
 	}
 	VM_CASE(OP_LESS_EQUAL) {
+		COMPARE_OPERATION(<=);
 		Push(Values_LessThanOrEqual());
 		VM_BREAK;
 	}
 	VM_CASE(OP_GREATER_EQUAL) {
+		COMPARE_OPERATION(>=);
 		Push(Values_GreaterThanOrEqual());
 		VM_BREAK;
 	}
@@ -1427,13 +1468,6 @@ int VMThread::RunInstruction() {
 
 	// Functions
 	VM_CASE(OP_WITH) {
-		enum {
-			WITH_STATE_INIT,
-			WITH_STATE_ITERATE,
-			WITH_STATE_FINISH,
-			WITH_STATE_INIT_SLOTTED,
-		};
-
 		Uint8 receiverSlot = 0;
 
 		int state = ReadByte(frame);
@@ -1452,14 +1486,11 @@ int VMThread::RunInstruction() {
 				JUMP(offset);
 				break;
 			}
-#ifdef HSL_LIBRARY
 			VMValue receiver = Peek(0);
-			bool result = false;
-			int startIndex = 0;
 			VMValue newReceiver = VMValue{VAL_ERROR};
-			if (Manager->HasWithIteratorHandler) {
-				result = Manager->CallWithIteratorHandler(WITH_STATE_INIT, receiver, &startIndex, &newReceiver);
-			}
+			WithIter it = WithIter{NULL, NULL, 0, NULL, receiverSlot};
+
+			bool result = Manager->IterateWith(this, WITH_STATE_INIT, receiver, &it, &newReceiver);
 
 			Pop(); // pop receiver
 
@@ -1469,8 +1500,7 @@ int VMThread::RunInstruction() {
 			}
 
 			// Add iterator
-			*frame->WithIteratorStackTop = WithIter{
-				NULL, NULL, startIndex, NULL, receiverSlot};
+			*frame->WithIteratorStackTop = it;
 			frame->WithIteratorStackTop++;
 
 			// Backup original receiver
@@ -1484,11 +1514,6 @@ int VMThread::RunInstruction() {
 				frame->Slots[receiverSlot] = NULL_VAL;
 			}
 			break;
-#else
-			Pop(); // pop receiver
-			JUMP(offset);
-			break;
-#endif
 		}
 		case WITH_STATE_ITERATE: {
 			WithIter it = frame->WithIteratorStackTop[-1];
@@ -1499,13 +1524,8 @@ int VMThread::RunInstruction() {
 			// Restore original receiver
 			frame->Slots[receiverSlot] = originalReceiver;
 
-#ifdef HSL_LIBRARY
-			bool result = false;
 			VMValue newReceiver = NULL_VAL;
-			if (Manager->HasWithIteratorHandler) {
-				result = Manager->CallWithIteratorHandler(WITH_STATE_ITERATE, NULL_VAL, &it.index, &newReceiver);
-			}
-			if (result) {
+			if (Manager->IterateWith(this, WITH_STATE_ITERATE, NULL_VAL, &it, &newReceiver)) {
 				JUMP_BACK(offset);
 
 				// Put iterator back onto stack
@@ -1521,18 +1541,13 @@ int VMThread::RunInstruction() {
 					frame->Slots[receiverSlot] = NULL_VAL;
 				}
 			}
-#endif
 			break;
 		}
 		case WITH_STATE_FINISH: {
 			WithIter it = frame->WithIteratorStackTop[-1];
 
-#ifdef HSL_LIBRARY
-			if (Manager->HasWithIteratorHandler) {
-				VMValue newReceiver = NULL_VAL;
-				Manager->CallWithIteratorHandler(WITH_STATE_FINISH, NULL_VAL, &it.index, &newReceiver);
-			}
-#endif
+			VMValue newReceiver = NULL_VAL;
+			Manager->IterateWith(this, WITH_STATE_FINISH, NULL_VAL, &it, &newReceiver);
 
 			frame->WithReceiverStackTop--;
 
@@ -1893,86 +1908,42 @@ int VMThread::RunInstruction() {
 
 	VM_CASE(OP_LOCATION_STACK) {
 		Uint8 slot = ReadByte(frame);
-		Push(LOCATION_VAL(STACK_LOCATION(slot)));
+		VMValue* value = &frame->Slots[slot];
+		Push(STACK_LOCATION(value));
 		VM_BREAK;
 	}
 	VM_CASE(OP_LOCATION_MODULE_LOCAL) {
 		Uint16 slot = ReadUInt16(frame);
-		Push(LOCATION_VAL(MODULE_LOCATION(slot)));
+		VMValue* value = &((*frame->Module->Locals)[slot]);
+		Push(MODULE_LOCATION(value));
 		VM_BREAK;
 	}
 	VM_CASE(OP_LOCATION_GLOBAL) {
 		Uint32 hash = ReadUInt32(frame);
-		Push(LOCATION_VAL(GLOBAL_LOCATION(hash)));
+		Push(GLOBAL_LOCATION(hash));
 		VM_BREAK;
 	}
 
 	VM_CASE(OP_LOCATION_PROPERTY) {
 		Uint32 hash = ReadUInt32(frame);
+		VMValue object = Pop();
 
-		if (IS_LOCATION(Peek(0))) {
-			VMLocation location = AS_LOCATION(Pop());
-
-			// This is just what OP_LOAD_INDIRECT does.
-			switch (location.Type) {
-			case LOC_STACK:
-				Push(frame->Slots[location.as.Slot]);
-				break;
-			case LOC_MODULE:
-				Push((*frame->Module->Locals)[location.as.Slot]);
-				break;
-			case LOC_GLOBAL:
-				Push(GetGlobal(location.as.Hash));
-				break;
-			case LOC_PROPERTY: {
-				VMValue object = Pop();
-				Push(GetProperty(object, location.as.Hash));
-				break;
-			}
-			case LOC_ELEMENT: {
-				VMValue at = Pop();
-				VMValue obj = Pop();
-				Push(GetElement(obj, at));
-				break;
-			}
-			}
+		if (IS_LOCATION(object)) {
+			object = LoadIndirect(object);
 		}
 
-		Push(LOCATION_VAL(PROPERTY_LOCATION(hash)));
-
+		Push(PROPERTY_LOCATION(object, hash));
 		VM_BREAK;
 	}
 	VM_CASE(OP_LOCATION_SUPER_PROPERTY) {
 		Uint32 hash = ReadUInt32(frame);
 		ObjClass* klass = nullptr;
+		VMValue location = Peek(0);
 		VMValue value;
 
-		if (IS_LOCATION(Peek(0))) {
-			VMLocation location = AS_LOCATION(Pop());
-
-			// This is just what OP_LOAD_INDIRECT does.
-			switch (location.Type) {
-			case LOC_STACK:
-				value = frame->Slots[location.as.Slot];
-				break;
-			case LOC_MODULE:
-				value = (*frame->Module->Locals)[location.as.Slot];
-				break;
-			case LOC_GLOBAL:
-				value = GetGlobal(location.as.Hash);
-				break;
-			case LOC_PROPERTY: {
-				VMValue object = Pop();
-				value = GetProperty(object, location.as.Hash);
-				break;
-			}
-			case LOC_ELEMENT: {
-				VMValue at = Pop();
-				VMValue obj = Pop();
-				value = GetElement(obj, at);
-				break;
-			}
-			}
+		if (IS_LOCATION(location)) {
+			Pop();
+			value = LoadIndirect(location);
 		}
 		else {
 			value = Pop();
@@ -1999,43 +1970,20 @@ int VMThread::RunInstruction() {
 			VM_BREAK;
 		}
 
-		Push(OBJECT_VAL(klass->Parent));
-		Push(LOCATION_VAL(PROPERTY_LOCATION(hash)));
+		location = PROPERTY_LOCATION(OBJECT_VAL(klass->Parent), hash);
+		Push(location);
 		VM_BREAK;
 	}
 	VM_CASE(OP_LOCATION_ELEMENT) {
-		if (IS_LOCATION(Peek(1))) {
-			VMValue value = Pop();
-			VMLocation location = AS_LOCATION(Pop());
+		VMValue at = Pop();
+		VMValue object = Pop();
 
-			// This is just what OP_LOAD_INDIRECT does.
-			switch (location.Type) {
-			case LOC_STACK:
-				Push(frame->Slots[location.as.Slot]);
-				break;
-			case LOC_MODULE:
-				Push((*frame->Module->Locals)[location.as.Slot]);
-				break;
-			case LOC_GLOBAL:
-				Push(GetGlobal(location.as.Hash));
-				break;
-			case LOC_PROPERTY: {
-				VMValue object = Pop();
-				Push(GetProperty(object, location.as.Hash));
-				break;
-			}
-			case LOC_ELEMENT: {
-				VMValue at = Pop();
-				VMValue obj = Pop();
-				Push(GetElement(obj, at));
-				break;
-			}
-			}
-
-			Push(value);
+		if (IS_LOCATION(object)) {
+			object = LoadIndirect(object);
 		}
 
-		Push(LOCATION_VAL(ELEMENT_LOCATION()));
+		Push(at);
+		Push(ELEMENT_LOCATION(object));
 		VM_BREAK;
 	}
 
@@ -2046,30 +1994,7 @@ int VMThread::RunInstruction() {
 			VM_BREAK;
 		}
 
-		VMLocation location = AS_LOCATION(Pop());
-
-		switch (location.Type) {
-		case LOC_STACK:
-			Push(frame->Slots[location.as.Slot]);
-			break;
-		case LOC_MODULE:
-			Push((*frame->Module->Locals)[location.as.Slot]);
-			break;
-		case LOC_GLOBAL:
-			Push(GetGlobal(location.as.Hash));
-			break;
-		case LOC_PROPERTY: {
-			VMValue object = Pop();
-			Push(GetProperty(object, location.as.Hash));
-			break;
-		}
-		case LOC_ELEMENT: {
-			VMValue at = Pop();
-			VMValue obj = Pop();
-			Push(GetElement(obj, at));
-			break;
-		}
-		}
+		Push(LoadIndirect(Pop()));
 
 		VM_BREAK;
 	}
@@ -2079,33 +2004,27 @@ int VMThread::RunInstruction() {
 			VM_BREAK;
 		}
 
-		VMValue value = Pop();
-		VMLocation location = AS_LOCATION(Pop());
+		// The index of an element is below the location
+		VMValue value = Peek(0);
+		VMValue* location = StackTop - 2;
+		StoreIndirect(*location, location - 1, value);
 
-		switch (location.Type) {
-		case LOC_STACK:
-			frame->Slots[location.as.Slot] = value;
-			break;
-		case LOC_MODULE:
-			(*frame->Module->Locals)[location.as.Slot] = value;
-			break;
-		case LOC_GLOBAL:
-			SetGlobal(location.as.Hash, value);
-			break;
-		case LOC_PROPERTY: {
-			VMValue object = Pop();
-			SetProperty(object, location.as.Hash, value);
-			break;
+		if (location->LocationType == LOC_ELEMENT) {
+			StackTop--;
 		}
-		case LOC_ELEMENT: {
-			VMValue at = Pop();
-			VMValue object = Pop();
-			SetElement(object, at, value);
-			break;
-		}
+		StackTop--;
+		*(StackTop - 1) = value;
+
+		VM_BREAK;
+	}
+	VM_CASE(OP_COPY_AND_LOAD_INDIRECT) {
+		if (!IS_LOCATION(Peek(0))) {
+			ThrowRuntimeError("Cannot indirectly load from value.");
+			Push(NULL_VAL);
+			VM_BREAK;
 		}
 
-		Push(value);
+		Push(LoadIndirect(*(StackTop - 1), StackTop - 2));
 
 		VM_BREAK;
 	}
@@ -2128,9 +2047,58 @@ int VMThread::RunInstruction() {
 	return result;
 }
 
+VMValue VMThread::LoadIndirect(VMValue location) {
+	if (location.LocationType == LOC_ELEMENT) {
+		VMValue at = Pop();
+		return LoadIndirect(location, &at);
+	}
+
+	return LoadIndirect(location, nullptr);
+}
+VMValue VMThread::LoadIndirect(const VMValue& location, const VMValue* at) {
+	switch (location.LocationType) {
+	case LOC_STACK:
+	case LOC_MODULE:
+		return *location.as.Slot;
+	case LOC_GLOBAL:
+		return GetGlobal(location.LocationHash);
+	case LOC_PROPERTY:
+		return GetProperty(GET_LOCATION_OBJECT(location), location.LocationHash);
+	case LOC_ELEMENT:
+		return GetElement(GET_LOCATION_OBJECT(location), *at);
+	}
+
+	return NULL_VAL;
+}
+void VMThread::StoreIndirect(const VMValue& location, const VMValue* at, const VMValue& value) {
+	switch (location.LocationType) {
+	case LOC_STACK:
+	case LOC_MODULE:
+		*location.as.Slot = value;
+		break;
+	case LOC_GLOBAL:
+		SetGlobal(location.LocationHash, value);
+		break;
+	case LOC_PROPERTY:
+		SetProperty(GET_LOCATION_OBJECT(location), location.LocationHash, value);
+		break;
+	case LOC_ELEMENT:
+		SetElement(GET_LOCATION_OBJECT(location), *at, value);
+		break;
+	}
+}
+
 void VMThread::RunInstructionSet() {
 	while (true) {
+#if USING_VM_FUNCPTRS && !defined(VM_DEBUG) && !defined(VM_DEBUG_INSTRUCTIONS)
+		// Same as RunInstruction, but without the extra function calls
+		CallFrame* frame = &Frames[FrameCount - 1];
+		frame->IPLast = frame->IP++;
+		OpcodeFunc func = (*frame->OpcodeFunctions++);
+		int ret = (this->*func)(frame);
+#else
 		int ret = RunInstruction();
+#endif
 		if (ret != INTERPRET_OK) {
 			return;
 		}
@@ -2986,13 +2954,13 @@ bool VMThread::HasProperty(ObjClass* klass, Uint32 hash) {
 bool VMThread::SetProperty(Table* fields, Uint32 hash, VMValue field, VMValue value) {
 	switch (field.Type) {
 	case VAL_LINKED_INTEGER:
-		if (!DoIntegerConversion(value)) {
+		if (!DoIntegerConversion(value, hash)) {
 			return false;
 		}
 		AS_LINKED_INTEGER(field) = AS_INTEGER(value);
 		break;
 	case VAL_LINKED_DECIMAL:
-		if (!DoDecimalConversion(value)) {
+		if (!DoDecimalConversion(value, hash)) {
 			return false;
 		}
 		AS_LINKED_DECIMAL(field) = AS_DECIMAL(value);
@@ -3026,7 +2994,47 @@ bool VMThread::CallBoundMethod(ObjBoundMethod* bound, int argCount) {
 	// Offset the stack top.
 	StackTop += numBound;
 
-	return Call(bound->Method, numBound + argCount);
+	// Call it
+	int finalArgCount = numBound + argCount;
+
+	if (bound->IsBoundToNative()) {
+		ObjNative* native = (ObjNative*)bound->Method;
+		if (bound->HasReceiver) {
+			CallNativeForObject(native->Function, finalArgCount);
+		}
+		else {
+			CallNative(native->Function, finalArgCount);
+		}
+		return true;
+	}
+
+	return Call((ObjFunction*)bound->Method, finalArgCount);
+}
+void VMThread::CallNative(NativeFn nativeFn, int argCount) {
+	VMValue returnValue = NULL_VAL;
+	try {
+		returnValue = nativeFn(argCount, StackTop - argCount, this);
+	} catch (const ScriptException& error) {
+		ThrowRuntimeError("%s", error.what());
+	}
+
+	StackTop -= argCount; // Pop arguments
+	StackTop -= 1; // Pop receiver / class
+	Push(returnValue); // Push result
+}
+void VMThread::CallNativeForObject(NativeFn nativeFn, int argCount) {
+	VMValue returnValue = NULL_VAL;
+	try {
+		// Calling a native function for an object needs to correctly pass the receiver,
+		// which is the reason these +1 and -1 are here.
+		returnValue = nativeFn(argCount + 1, StackTop - argCount - 1, this);
+	} catch (const ScriptException& error) {
+		ThrowRuntimeError("%s", error.what());
+	}
+
+	StackTop -= argCount; // Pop arguments
+	StackTop -= 1; // Pop receiver / class
+	Push(returnValue); // Push returned value
 }
 bool VMThread::CallValue(VMValue callee, int argCount) {
 	if (!IS_CALLABLE(callee)) {
@@ -3044,19 +3052,7 @@ bool VMThread::CallValue(VMValue callee, int argCount) {
 			result = Call(AS_FUNCTION(callee), argCount);
 			break;
 		case OBJ_NATIVE_FUNCTION: {
-			NativeFn nativeFn = AS_NATIVE_FUNCTION(callee);
-
-			VMValue returnValue = NULL_VAL;
-			try {
-				returnValue = nativeFn(argCount, StackTop - argCount, this);
-			} catch (const ScriptException& error) {
-				ThrowRuntimeError("%s", error.what());
-			}
-
-			StackTop -= argCount; // Pop arguments
-			StackTop -= 1; // Pop receiver / class
-			Push(returnValue); // Push result
-
+			CallNative(AS_NATIVE_FUNCTION(callee), argCount);
 			result = true;
 			break;
 		}
@@ -3091,21 +3087,7 @@ bool VMThread::CallForObject(VMValue callee, int argCount) {
 	if (Manager->Lock()) {
 		// Special case for native functions
 		if (OBJECT_TYPE(callee) == OBJ_NATIVE_FUNCTION) {
-			NativeFn nativeFn = AS_NATIVE_FUNCTION(callee);
-
-			VMValue returnValue = NULL_VAL;
-			try {
-				// Calling a native function for an object needs to correctly pass the receiver,
-				// which is the reason these +1 and -1 are here.
-				returnValue = nativeFn(argCount + 1, StackTop - argCount - 1, this);
-			} catch (const ScriptException& error) {
-				ThrowRuntimeError("%s", error.what());
-			}
-
-			StackTop -= argCount; // Pop arguments
-			StackTop -= 1; // Pop receiver / class
-			Push(returnValue); // Push returned value
-
+			CallNativeForObject(AS_NATIVE_FUNCTION(callee), argCount);
 			Manager->Unlock();
 			return true;
 		}
@@ -3368,11 +3350,7 @@ bool VMThread::ImportModule(VMValue value) {
 				result = true;
 			}
 			else {
-#ifdef HSL_LIBRARY
-				ThrowRuntimeError("Could not import \"%s\"!", scriptName);
-#else
-				Log::Print(Log::LOG_ERROR, "Could not import \"%s\"!", scriptName);
-#endif
+				Manager->OnImportFailure(this, scriptName);
 			}
 		}
 	}
@@ -3758,8 +3736,9 @@ static const char* GetTypeOfValue(VMValue value) {
 	case VAL_OBJECT:
 		switch (OBJECT_TYPE(value)) {
 		case OBJ_FUNCTION:
-		case OBJ_BOUND_METHOD:
 			return "function";
+		case OBJ_BOUND_METHOD:
+			return "bound method";
 		case OBJ_CLASS:
 			return "class";
 		case OBJ_CLOSURE:
@@ -3816,6 +3795,32 @@ bool VMThread::DoDecimalConversion(VMValue& value) {
 	if (IS_NULL(result)) {
 		// Conversion failed
 		ThrowRuntimeError("Expected value to be of type %s; value was of type %s.",
+			GetTypeString(VAL_DECIMAL),
+			GetValueTypeString(value));
+		return false;
+	}
+	value = result;
+	return true;
+}
+bool VMThread::DoIntegerConversion(VMValue& value, Uint32 hash) {
+	VMValue result = Value::CastAsInteger(value);
+	if (IS_NULL(result)) {
+		// Conversion failed
+		ThrowRuntimeError("Expected %s to be assigned a value of type %s; value was of type %s.",
+			GetVariableOrMethodName(hash),
+			GetTypeString(VAL_INTEGER),
+			GetValueTypeString(value));
+		return false;
+	}
+	value = result;
+	return true;
+}
+bool VMThread::DoDecimalConversion(VMValue& value, Uint32 hash) {
+	VMValue result = Value::CastAsDecimal(value);
+	if (IS_NULL(result)) {
+		// Conversion failed
+		ThrowRuntimeError("Expected %s to be assigned a value of type %s; value was of type %s.",
+			GetVariableOrMethodName(hash),
 			GetTypeString(VAL_DECIMAL),
 			GetValueTypeString(value));
 		return false;
@@ -3974,6 +3979,22 @@ ObjFunction* VMThread::GetFunction(VMValue* args, int index) {
 			ThrowRuntimeError("Expected argument %d to be of type %s instead of %s.",
 			    index + 1,
 			    GetObjectTypeString(OBJ_FUNCTION),
+			    GetValueTypeString(args[index]));
+		}
+		Manager->Unlock();
+	}
+	return value;
+}
+ObjNative* VMThread::GetNativeFunction(VMValue* args, int index) {
+	ObjNative* value = NULL;
+	if (Manager->Lock()) {
+		if (IS_NATIVE_FUNCTION(args[index])) {
+			value = (ObjNative*)(AS_OBJECT(args[index]));
+		}
+		else {
+			ThrowRuntimeError("Expected argument %d to be of type %s instead of %s.",
+			    index + 1,
+			    GetObjectTypeString(OBJ_NATIVE_FUNCTION),
 			    GetValueTypeString(args[index]));
 		}
 		Manager->Unlock();

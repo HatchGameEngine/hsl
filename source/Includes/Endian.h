@@ -1,5 +1,5 @@
-#ifndef ENDIAN_H
-#define ENDIAN_H
+#ifndef INCLUDES_ENDIAN_H
+#define INCLUDES_ENDIAN_H
 
 #include <cstdint>
 #include <type_traits>
@@ -97,4 +97,4 @@ constexpr uint32_t MAGIC_BE32(const char* s) {
 	return ((s[0] << 24) | (s[1] << 16) | (s[2] << 8) | s[3]);
 }
 
-#endif // ENDIAN_H
+#endif // INCLUDES_ENDIAN_H

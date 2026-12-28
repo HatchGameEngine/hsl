@@ -1,5 +1,5 @@
-#ifndef HASHMAP_H
-#define HASHMAP_H
+#ifndef HSL_HASHMAP_H
+#define HSL_HASHMAP_H
 
 #include <Includes/Types.h>
 
@@ -37,8 +37,9 @@ public:
 	}
 
 	T Get(Uint32 hash) {
-		if (Data.find(hash) != Data.end()) {
-			return Data[hash];
+		auto it = Data.find(hash);
+		if (it != Data.end()) {
+			return it->second;
 		}
 		return T{0};
 	}
@@ -56,8 +57,9 @@ public:
 	}
 
 	bool GetIfExists(Uint32 hash, T* result) {
-		if (Data.find(hash) != Data.end()) {
-			*result = Data[hash];
+		auto it = Data.find(hash);
+		if (it != Data.end()) {
+			*result = it->second;
 			return true;
 		}
 		return false;

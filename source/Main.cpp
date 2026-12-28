@@ -1,3 +1,4 @@
+#include <HSL/Bytecode.h>
 #include <HSL/BytecodeDebugger.h>
 #include <HSL/CompilerSettings.h>
 #include <HSL/ScriptManager.h>
@@ -100,6 +101,8 @@ void InitSubsystems() {
 	Clock::Init();
 #endif
 
+	Bytecode::MakeOpcodeInfo();
+
 #ifdef HSL_COMPILER
 	Compiler::Init();
 #endif
@@ -119,6 +122,8 @@ void DisposeSubsystems() {
 #ifdef VM_DEBUG
 	VMThreadDebugger::Dispose();
 #endif
+
+	Bytecode::FreeOpcodeInfo();
 
 	Log::Close();
 }
@@ -167,22 +172,6 @@ void SetScriptsDirectory(const char* path) {
 	}
 
 	ScriptsDirectory = std::string(path);
-}
-
-bool LockScriptManager(void* manager) {
-	if (!LockFunction || !UnlockFunction) {
-		return true;
-	}
-
-	return LockFunction((hsl_Context*)manager);
-}
-
-bool UnlockScriptManager(void* manager) {
-	if (!LockFunction || !UnlockFunction) {
-		return true;
-	}
-
-	return UnlockFunction((hsl_Context*)manager);
 }
 
 void SetScriptManagerLockFunction(hsl_LockFunction function) {
@@ -364,6 +353,8 @@ bool CompilerMain(const char* inputFilename, const char* outputFilename) {
 	try {
 		didCompile = compiler->Compile(SourceFilename, code, memStream);
 	} catch (const CompilerErrorException& error) {
+		compiler->ShowWarnings();
+
 		Log::Print(Log::LOG_ERROR, "%s", error.what());
 	}
 
@@ -532,6 +523,7 @@ void ParseArgs(int argc, char* args[]) {
 				OutputFilename = args[i];
 			}
 		}
+		else
 #endif
 		if (arg == "--source-filename") {
 			if (i + 1 < argc && nextArg != "--") {
@@ -555,9 +547,10 @@ void ParseArgs(int argc, char* args[]) {
 		else if (arg == "--no-source-filename") {
 			WriteSourceFilename = false;
 		}
+		else
 #endif
 #ifdef HSL_STANDALONE_RUNNER
-		if (arg == "--no-execution") {
+		if (arg == "--no-exec") {
 			ExecuteCode = false;
 		}
 		else if (arg == "--print-chunks") {
@@ -576,16 +569,19 @@ void ParseArgs(int argc, char* args[]) {
 				exit(-1);
 			}
 		}
+		else
 #endif
 #ifdef HSL_STANDALONE_REPL
 		if (arg == "--repl") {
 			StartREPL = true;
 		}
+		else
 #endif
 #ifdef VM_DEBUG
 		if (arg == "--debugger") {
 			StartDebugger = true;
 		}
+		else
 #endif
 #ifdef USE_LOG_FILE
 		if (arg == "--log") {
@@ -598,6 +594,7 @@ void ParseArgs(int argc, char* args[]) {
 				exit(-1);
 			}
 		}
+		else
 #endif
 		if (arg == "-h" || arg == "--help") {
 			PrintHelp();

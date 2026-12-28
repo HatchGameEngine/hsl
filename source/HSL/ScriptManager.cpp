@@ -45,16 +45,28 @@ void ScriptManager::RequestGarbageCollection(bool doLog) {
 		ForceGarbageCollection(doLog);
 
 		if (doLog) {
-			Log::Print(Log::LOG_INFO,
-				"Freed garbage from %u to %u (%d), next GC at %d",
-				(Uint32)startSize,
-				(Uint32)GC->GarbageSize,
-				GC->GarbageSize - startSize,
-				GC->NextGC);
+			LogGarbageCollection(startSize);
 		}
 	}
 }
+void ScriptManager::LogGarbageCollection(size_t startSize) {
+	Log::Print(Log::LOG_INFO,
+		"Freed garbage from %u to %u (%d), next GC at %d",
+		(Uint32)startSize,
+		(Uint32)GC->GarbageSize,
+		(int)(GC->GarbageSize - startSize),
+		(int)GC->NextGC);
+}
+bool ScriptManager::ShouldLogGarbageCollection() {
+	return ShouldShowGarbageCollectionOutput();
+}
+void ScriptManager::MarkRoots(GarbageCollector* gc) {}
+void ScriptManager::MarkEntity(GarbageCollector* gc, Obj* object) {}
 void ScriptManager::ForceGarbageCollection(bool doLog) {
+	if (!GC) {
+		return;
+	}
+
 	if (Lock()) {
 		if (ThreadCount > 1) {
 			Unlock();
@@ -96,6 +108,9 @@ ScriptManager::ScriptManager() {
 
 	ImplClasses = new HashMap<ObjClass*>(ScriptHash::EncryptData, 8);
 
+	// This has to be first
+	ImplNativeFunction = new NativeFunctionImpl(this);
+
 	ImplArray = new ArrayImpl(this);
 	ImplFunction = new FunctionImpl(this);
 	ImplInstance = new InstanceImpl(this);
@@ -135,6 +150,11 @@ Uint32 ScriptManager::GetBranchLimit() {
 }
 #endif
 ScriptManager::~ScriptManager() {
+	Clear();
+}
+// If a class that inherits from this one overrides any method that is used
+// during garbage collection it needs to call this in its destructor
+void ScriptManager::Clear() {
 	if (Constants) {
 		Constants->Clear();
 		delete Constants;
@@ -175,7 +195,7 @@ ScriptManager::~ScriptManager() {
 	TempModuleList.clear();
 
 	if (ThreadCount) {
-		for (int i = 0; i < ThreadCount; i++) {
+		for (int i = 0; i < MAX_VM_THREADS; i++) {
 			if (!Threads[i].Active) {
 				continue;
 			}
@@ -190,7 +210,7 @@ ScriptManager::~ScriptManager() {
 		Threads[0].ResetStack();
 	}
 
-	ForceGarbageCollection(ShouldShowGarbageCollectionOutput());
+	ForceGarbageCollection(ShouldLogGarbageCollection());
 
 	if (Sources) {
 		Sources->WithAll([](Uint32 hash, BytecodeContainer bytecode) -> void {
@@ -262,6 +282,10 @@ ScriptManager::~ScriptManager() {
 	if (ImplMap) {
 		delete ImplMap;
 		ImplMap = nullptr;
+	}
+	if (ImplNativeFunction) {
+		delete ImplNativeFunction;
+		ImplNativeFunction = nullptr;
 	}
 	if (ImplStream) {
 		delete ImplStream;
@@ -338,8 +362,8 @@ void ScriptManager::RemoveTemporaryModules() {
 		ObjModule* module = TempModuleList[i];
 
 #ifdef VM_DEBUG
-		for (int i = 0; i < ThreadCount; i++) {
-			Threads[i].RemoveBreakpointsForModule(module);
+		for (int j = 0; j < MAX_VM_THREADS; j++) {
+			Threads[j].RemoveBreakpointsForModule(module);
 		}
 #endif
 
@@ -377,6 +401,7 @@ VMThread* ScriptManager::NewThread() {
 		if (!thread->Active) {
 			InitThread(thread);
 			thread->Active = true;
+			ThreadCount++;
 			return thread;
 		}
 	}
@@ -384,7 +409,10 @@ VMThread* ScriptManager::NewThread() {
 }
 void ScriptManager::DisposeThread(VMThread* thread) {
 	thread->ResetStack();
-	thread->Active = false;
+	if (thread->Active) {
+		thread->Active = false;
+		ThreadCount--;
+	}
 }
 // #endregion
 
@@ -393,13 +421,6 @@ void ScriptManager::DisposeThread(VMThread* thread) {
 void ScriptManager::DestroyObject(Obj* object) {
 	switch (object->Type) {
 	case OBJ_STRING:
-		// Remove interned string
-		if (Strings) {
-			ObjString* string = (ObjString*)object;
-			std::string_view view(string->Chars, string->Length);
-			Strings->erase(view);
-		}
-
 		ImplString->Dispose(object);
 		break;
 	case OBJ_ARRAY:
@@ -436,6 +457,8 @@ void ScriptManager::DestroyObject(Obj* object) {
 		break;
 	}
 
+	OnDestroyObject(object);
+
 #ifdef HSL_VM
 	if (GC) {
 		GC->GarbageSize -= object->Size;
@@ -444,24 +467,10 @@ void ScriptManager::DestroyObject(Obj* object) {
 
 	MEMORY_FREE(object);
 }
+void ScriptManager::OnDestroyObject(Obj* object) {}
 // #endregion
 
 // #region GlobalFuncs
-bool ScriptManager::Lock() {
-#if defined(USE_SDL)
-	return SDL_LockMutex(GlobalLock) == 0;
-#else
-	return LockScriptManager((void*)this);
-#endif
-}
-bool ScriptManager::Unlock() {
-#if defined(USE_SDL)
-	return SDL_UnlockMutex(GlobalLock) == 0;
-#else
-	return UnlockScriptManager((void*)this);
-#endif
-}
-
 #ifdef HSL_VM
 void ScriptManager::DefineMethod(VMThread* thread, ObjFunction* function, Uint32 hash) {
 	VMValue methodValue = OBJECT_VAL(function);
@@ -602,7 +611,7 @@ Bytecode* ScriptManager::ReadBytecode(Stream *stream) {
 
 	return bytecode;
 }
-ObjModule* ScriptManager::LoadBytecode(Bytecode* bytecode, const char* filename) {
+ObjModule* ScriptManager::LoadBytecode(Bytecode* bytecode, const char* filename, Uint32 filenameHash) {
 	ObjModule* module = NewModule();
 
 	for (size_t i = 0; i < bytecode->Functions.size(); i++) {
@@ -624,16 +633,21 @@ ObjModule* ScriptManager::LoadBytecode(Bytecode* bytecode, const char* filename)
 	else if (filename) {
 		module->SourceFilename = StringUtils::Duplicate(filename);
 		module->HasSourceFilename = false;
+	}
 
-		Modules->Put(filename, module);
+	ModuleList.push_back(module);
+
+	if (filename) {
+		Modules->Put(filenameHash, module);
 	}
 	else {
 		TempModuleList.push_back(module);
 	}
 
-	ModuleList.push_back(module);
-
 	return module;
+}
+ObjModule* ScriptManager::LoadBytecode(Bytecode* bytecode, const char* filename) {
+	return LoadBytecode(bytecode, filename, filename ? GetFilenameHash(filename) : 0);
 }
 ObjModule* ScriptManager::LoadBytecode(BytecodeContainer bytecodeContainer, const char* filename) {
 	Bytecode* bytecode = ReadBytecode(bytecodeContainer);
@@ -653,16 +667,8 @@ ObjModule* ScriptManager::LoadBytecode(Stream* stream, const char* filename) {
 	}
 	return nullptr;
 }
-bool ScriptManager::RunBytecode(VMThread* thread, BytecodeContainer bytecodeContainer, const char* filename) {
-	Bytecode* bytecode = ReadBytecode(bytecodeContainer);
-	if (!bytecode) {
-		return false;
-	}
-
-	ObjModule* module = LoadBytecode(bytecode, filename);
-
-	delete bytecode;
-
+bool ScriptManager::RunBytecode(VMThread* thread, Bytecode* bytecode, const char* filename, Uint32 filenameHash) {
+	ObjModule* module = LoadBytecode(bytecode, filename, filenameHash);
 	if (!module) {
 		return false;
 	}
@@ -677,29 +683,29 @@ bool ScriptManager::RunBytecode(VMThread* thread, BytecodeContainer bytecodeCont
 
 	return true;
 }
+bool ScriptManager::RunBytecode(VMThread* thread, BytecodeContainer bytecodeContainer, const char* filename) {
+	Bytecode* bytecode = ReadBytecode(bytecodeContainer);
+	if (!bytecode) {
+		return false;
+	}
+
+	bool succeeded = RunBytecode(thread, bytecode, filename, filename ? GetFilenameHash(filename) : 0);
+
+	delete bytecode;
+
+	return succeeded;
+}
 bool ScriptManager::RunBytecode(VMThread* thread, Stream* stream, const char* filename) {
 	Bytecode* bytecode = ReadBytecode(stream);
 	if (!bytecode) {
 		return false;
 	}
 
-	ObjModule* module = LoadBytecode(bytecode, filename);
+	bool succeeded = RunBytecode(thread, bytecode, filename, filename ? GetFilenameHash(filename) : 0);
 
 	delete bytecode;
 
-	if (!module) {
-		return false;
-	}
-
-#ifdef VM_DEBUG
-	if (BreakpointsEnabled) {
-		AddModuleBreakpoints(thread, module);
-	}
-#endif
-
-	thread->RunFunction((*module->Functions)[0], 0);
-
-	return true;
+	return succeeded;
 }
 #ifdef VM_DEBUG
 void ScriptManager::AddModuleBreakpoints(VMThread* thread, ObjModule* module) {
@@ -887,6 +893,8 @@ ObjModule* ScriptManager::CompileAndLoad(VMThread* thread, Compiler* compiler, c
 	try {
 		didCompile = compiler->Compile(filename, code, memStream);
 	} catch (const CompilerErrorException& error) {
+		compiler->ShowWarnings();
+
 		memStream->Close();
 
 		throw error;
@@ -911,12 +919,16 @@ ObjModule* ScriptManager::CompileAndLoad(VMThread* thread, Compiler* compiler, c
 	return module;
 }
 #endif
+Uint32 ScriptManager::GetFilenameHash(const char* filename) {
+	return ScriptHash::EncryptString(filename);
+}
 bool ScriptManager::IsScriptLoaded(const char* filename) {
-	return Sources->Exists(filename);
+	return Sources->Exists(GetFilenameHash(filename));
 }
 ObjModule* ScriptManager::GetScriptModule(const char* filename) {
-	if (Modules->Exists(filename)) {
-		return Modules->Get(filename);
+	Uint32 hash = GetFilenameHash(filename);
+	if (Modules->Exists(hash)) {
+		return Modules->Get(hash);
 	}
 	return nullptr;
 }
@@ -963,6 +975,35 @@ bool ScriptManager::CallWithIteratorHandler(int state, VMValue receiver, int* in
 
 	return result != 0;
 }
+hsl_ErrorResponse ScriptManager::HandleRuntimeError(VMThread* thread, hsl_Result error, const char* text) {
+	return HandleVMRuntimeError(this, error, std::string(text));
+}
+#endif
+void ScriptManager::OnImportFailure(VMThread* thread, const char* scriptName) {
+#ifdef HSL_LIBRARY
+	thread->ThrowRuntimeError("Could not import \"%s\"!", scriptName);
+#else
+	Log::Print(Log::LOG_ERROR, "Could not import \"%s\"!", scriptName);
+#endif
+}
+bool ScriptManager::IterateWith(VMThread* thread, int state, VMValue receiver, WithIter* it, VMValue* newReceiver) {
+#ifdef HSL_LIBRARY
+	if (HasWithIteratorHandler) {
+		return CallWithIteratorHandler(state, receiver, &it->index, newReceiver);
+	}
+#endif
+	return false;
+}
+void ScriptManager::Print(const char* text) {
+#ifdef HSL_LIBRARY
+	printf("%s\n", text);
+#else
+	Log::PrintSimple("%s\n", text);
+#endif
+}
+#ifdef VM_DEBUG
+void ScriptManager::OnBreakpointEnter(VMThread* thread) {}
+void ScriptManager::OnBreakpointExit(VMThread* thread) {}
 #endif
 bool ScriptManager::LoadObjectClass(VMThread* thread, const char* objectName) {
 	bool succeeded = true;
@@ -1030,10 +1071,10 @@ void ScriptManager::LoadSourceCodeLines(SourceFile* sourceFile, char* text) {
 	sourceFile->Text = text;
 	sourceFile->Exists = true;
 }
-void ScriptManager::LoadSourceCodeLines(SourceFile* sourceFile, const char* sourceFilename) {
+char* ScriptManager::ReadSourceFile(const char* sourceFilename) {
 	Stream* stream = FileStream::New(sourceFilename, "rb");
 	if (!stream) {
-		return;
+		return nullptr;
 	}
 
 	size_t size = stream->Length();
@@ -1041,7 +1082,7 @@ void ScriptManager::LoadSourceCodeLines(SourceFile* sourceFile, const char* sour
 	stream->ReadBytes(text, size);
 	stream->Close();
 
-	LoadSourceCodeLines(sourceFile, text);
+	return text;
 }
 char* ScriptManager::GetSourceCodeLine(const char* sourceFilename, int line) {
 	SourceFile* sourceFile = nullptr;
@@ -1049,9 +1090,11 @@ char* ScriptManager::GetSourceCodeLine(const char* sourceFilename, int line) {
 	if (!SourceFiles->Exists(sourceFilename)) {
 		sourceFile = new SourceFile;
 
-		LoadSourceCodeLines(sourceFile, sourceFilename);
-
-		if (!sourceFile->Exists) {
+		char* text = ReadSourceFile(sourceFilename);
+		if (text) {
+			LoadSourceCodeLines(sourceFile, text);
+		}
+		else {
 			Log::Print(Log::LOG_WARN, "Source file \"%s\" does not exist.", sourceFilename);
 		}
 
@@ -1228,9 +1271,7 @@ ObjFunction* ScriptManager::NewFunction() {
 	return (ObjFunction*)ImplFunction->New();
 }
 ObjNative* ScriptManager::NewNative(NativeFn function) {
-	ObjNative* native = ALLOCATE_OBJ(ObjNative, OBJ_NATIVE_FUNCTION);
-	native->Function = function;
-	return native;
+	return (ObjNative*)ImplNativeFunction->New(function);
 }
 ObjAPINative* ScriptManager::NewAPINative(APINativeFn function) {
 	ObjAPINative* native = ALLOCATE_OBJ(ObjAPINative, OBJ_API_NATIVE_FUNCTION);
@@ -1285,7 +1326,7 @@ ObjInstance* ScriptManager::NewInstance(ObjClass* klass) {
 	instance->Object.Class = klass;
 	return instance;
 }
-ObjBoundMethod* ScriptManager::NewBoundMethod(ObjFunction* method, VMValue* args, Uint8 argCount) {
+ObjBoundMethod* ScriptManager::NewBoundMethod(Obj* method, VMValue* args, Uint8 argCount) {
 	ObjBoundMethod* bound = ALLOCATE_OBJ(ObjBoundMethod, OBJ_BOUND_METHOD);
 	bound->Method = method;
 	bound->Arguments = (VMValue*)MEMORY_ALLOC(argCount * sizeof(VMValue));
@@ -1333,8 +1374,13 @@ bool ScriptManager::GetArity(VMValue callee, int& minArity, int& maxArity) {
 		switch (OBJECT_TYPE(callee)) {
 		case OBJ_BOUND_METHOD: {
 			ObjBoundMethod* bound = AS_BOUND_METHOD(callee);
-			minArity = bound->Method->MinArity;
-			maxArity = bound->Method->Arity;
+			if (bound->IsBoundToNative()) {
+				break;
+			}
+
+			ObjFunction* function = (ObjFunction*)bound->Method;
+			minArity = function->MinArity;
+			maxArity = function->Arity;
 			return true;
 		}
 		case OBJ_FUNCTION: {

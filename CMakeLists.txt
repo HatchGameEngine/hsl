@@ -13,12 +13,12 @@ if(NOT CMAKE_BUILD_TYPE)
 endif()
 
 # Get Git commit hash
-find_file(REPO_DIR NAMES .git PATHS ${CMAKE_SOURCE_DIR} NO_DEFAULT_PATH)
+find_file(HSL_REPO_DIR NAMES .git PATHS ${CMAKE_CURRENT_SOURCE_DIR} NO_DEFAULT_PATH)
 
-if (REPO_DIR)
+if(HSL_REPO_DIR)
   execute_process(
     COMMAND git log -1 --format=%H
-    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
     OUTPUT_VARIABLE GIT_COMMIT_HASH
     OUTPUT_STRIP_TRAILING_WHITESPACE)
 endif()
@@ -45,6 +45,7 @@ option(BUILD_LIBHSLC "Build libhslc" OFF)
 
 option(ENABLE_USING_LINENOISE "Use linenoise-ng for the CLI" ON)
 option(ENABLE_HAVE_NANOPRINTF "Build with nanoprintf" ON)
+option(USING_CLOCK "Build with clock" OFF)
 
 set(HSL_MAIN_SOURCES
   source/HSL/Bytecode.cpp
@@ -59,6 +60,7 @@ set(HSL_MAIN_SOURCES
   source/HSL/TypeImpl/FunctionImpl.cpp
   source/HSL/TypeImpl/InstanceImpl.cpp
   source/HSL/TypeImpl/MapImpl.cpp
+  source/HSL/TypeImpl/NativeFunctionImpl.cpp
   source/HSL/TypeImpl/StreamImpl.cpp
   source/HSL/TypeImpl/StringImpl.cpp
   source/HSL/TypeImpl/TypeImpl.cpp
@@ -71,6 +73,7 @@ set(HSL_MAIN_SOURCES
   source/IO/Stream.cpp
   source/IO/TerminalInput.cpp
   source/Utilities/Log.cpp
+  source/Utilities/Memory.cpp
   source/Utilities/PrintBuffer.cpp
   source/Utilities/StringUtils.cpp
 )
@@ -122,7 +125,11 @@ if(BUILD_LIBHSL)
   set_target_properties(libhsl PROPERTIES OUTPUT_NAME hsl)
   set_target_properties(libhsl PROPERTIES VERSION 0.0.1 SOVERSION 0)
 
-  target_compile_definitions(libhsl PRIVATE -DHSL_LIBRARY -DNO_SCRIPT_COMPILING -DTARGET_NAME=\"libhsl\")
+  # These change the layout of the classes, so programs that link to the library need them too
+  target_compile_definitions(libhsl
+    PUBLIC -DHSL_LIBRARY
+    PRIVATE -DNO_SCRIPT_COMPILING -DTARGET_NAME=\"libhsl\"
+  )
   if(DEFINED GIT_COMMIT_HASH)
     target_compile_definitions(libhsl PRIVATE "-DGIT_COMMIT_HASH=\"${GIT_COMMIT_HASH}\"")
   endif()
@@ -130,23 +137,33 @@ if(BUILD_LIBHSL)
     source
     third_party
   )
-  target_compile_definitions(libhsl PRIVATE)
+  if(USING_CLOCK)
+    target_compile_definitions(libhsl PRIVATE -DUSE_CLOCK)
+    target_sources(libhsl PRIVATE source/Utilities/Clock.cpp)
+  endif()
   if(USING_HSL_VM)
-    target_compile_definitions(libhsl PRIVATE -DHSL_VM -DHSL_STANDALONE_RUNNER)
-    target_sources(libhsl PUBLIC ${HSL_VM_SOURCES})
+    target_compile_definitions(libhsl PUBLIC -DHSL_VM PRIVATE -DHSL_STANDALONE_RUNNER)
+    target_sources(libhsl PRIVATE ${HSL_VM_SOURCES})
   endif()
   if(USING_HSL_COMPILER)
-    target_compile_definitions(libhsl PRIVATE -DHSL_COMPILER)
-    target_sources(libhsl PUBLIC ${HSL_COMPILER_SOURCES})
+    target_compile_definitions(libhsl PUBLIC -DHSL_COMPILER)
+    target_sources(libhsl PRIVATE ${HSL_COMPILER_SOURCES})
   endif()
   if(USING_HSL_STANDARD_LIBRARY)
-    target_compile_definitions(libhsl PRIVATE -DHSL_STDLIB)
+    target_compile_definitions(libhsl PUBLIC -DHSL_STDLIB)
   endif()
   if(USING_HSL_VM AND ENABLE_VM_DEBUGGING)
-    target_compile_definitions(libhsl PRIVATE -DVM_DEBUG)
+    target_compile_definitions(libhsl PUBLIC -DVM_DEBUG)
+    if(ENABLE_USING_LINENOISE)
+      target_sources(libhsl PRIVATE
+        third_party/linenoise-ng/linenoise.cpp
+        third_party/linenoise-ng/wcwidth.cpp
+      )
+      target_compile_definitions(libhsl PRIVATE -DUSING_LINENOISE)
+    endif()
   endif()
   if(USING_HSL_VM AND ENABLE_USING_VM_FUNCPTRS)
-    target_compile_definitions(libhsl PRIVATE -DUSING_VM_FUNCPTRS)
+    target_compile_definitions(libhsl PUBLIC -DUSING_VM_FUNCPTRS)
   endif()
   if(ENABLE_HAVE_NANOPRINTF)
     target_compile_definitions(libhsl PRIVATE -DHAVE_NANOPRINTF)
@@ -159,7 +176,6 @@ if(BUILD_HSL_PROGRAM)
 
   option(ENABLE_REPL "Enable REPL" ON)
   option(ENABLE_LOG_FILE "Enable logging output to a file" ON)
-  option(USING_CLOCK "Build with clock" OFF)
 
   target_compile_definitions(hsl PRIVATE -DNO_SCRIPT_COMPILING -DTARGET_NAME=\"hsl\")
   if(DEFINED GIT_COMMIT_HASH)

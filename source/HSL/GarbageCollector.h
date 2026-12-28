@@ -12,7 +12,6 @@ class ScriptManager;
 class GarbageCollector {
 private:
 	void FreeObject(Obj* object);
-	void GrayValue(VMValue value);
 	void BlackenObject(Obj* object);
 
 public:
@@ -23,6 +22,7 @@ public:
 
 	GarbageCollector(ScriptManager* manager);
 	void Collect(bool doLog);
+	void GrayValue(VMValue value);
 	void GrayObject(void* obj);
 	void GrayHashMap(void* pointer);
 };

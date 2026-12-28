@@ -5,11 +5,18 @@ namespace hsl {
 
 struct CompilerSettings {
 	bool PrintToLog;
-	bool ShowWarnings;
 	bool WriteDebugInfo;
 	bool WriteSourceFilename;
 	bool DoOptimizations;
 	bool PrintChunks;
+	bool ShowWarnings;
+	bool WarnUnusedVariables;
+	bool WarnConstVariables;
+	bool WarnShadowedVariables;
+	bool WarnUnreachable;
+	bool WarnDivideByZero;
+	bool WarnModuloByZero;
+	bool WarnEnumerationTypeChange;
 };
 
 }

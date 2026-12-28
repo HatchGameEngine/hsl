@@ -16,9 +16,6 @@ bool InStandaloneREPL();
 void InitSubsystems();
 void DisposeSubsystems();
 
-bool LockScriptManager(void* manager);
-bool UnlockScriptManager(void* manager);
-
 void SetScriptManagerLockFunction(hsl_LockFunction function);
 void SetScriptManagerUnlockFunction(hsl_UnlockFunction function);
 

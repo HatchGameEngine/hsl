@@ -99,6 +99,8 @@ hsl_Result hsl_compile_internal(Compiler* compiler, const char* code, MemoryStre
 	try {
 		didCompile = compiler->Compile(input_filename, code, memStream);
 	} catch (const CompilerErrorException& error) {
+		compiler->ShowWarnings();
+
 		compiler->Manager->LastCompileError = StringUtils::Duplicate(error.what());
 	}
 

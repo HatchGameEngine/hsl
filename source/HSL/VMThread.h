@@ -21,6 +21,9 @@ private:
 	void Breakpoint(VMThreadBreakpoint* breakpoint);
 	bool ShowBranchLimitMessage(const char* errorMessage, ...);
 #endif
+	VMValue LoadIndirect(VMValue location);
+	VMValue LoadIndirect(const VMValue& location, const VMValue* at);
+	void StoreIndirect(const VMValue& location, const VMValue* at, const VMValue& value);
 	VMValue GetElement(VMValue object, VMValue at);
 	VMValue SetElement(VMValue object, VMValue at, VMValue value);
 	VMValue GetGlobal(Uint32 hash);
@@ -35,7 +38,8 @@ private:
 	bool HasProperty(Obj* object, Uint32 hash, ValueGetFn getter);
 	bool HasProperty(ObjClass* klass, Uint32 hash, bool checkFields);
 	bool HasProperty(ObjClass* klass, Uint32 hash);
-	bool SetProperty(Table* fields, Uint32 hash, VMValue field, VMValue value);
+	void CallNative(NativeFn nativeFn, int argCount);
+	void CallNativeForObject(NativeFn nativeFn, int argCount);
 	bool CallBoundMethod(ObjBoundMethod* bound, int argCount);
 	bool InstantiateClass(VMValue callee, int argCount);
 	bool DoClassExtension(VMValue value, VMValue originalValue, bool clearSrc);
@@ -93,6 +97,7 @@ public:
 	bool HasProperty(VMValue object, Uint32 hash);
 	VMValue GetProperty(VMValue object, Uint32 hash);
 	VMValue SetProperty(VMValue object, Uint32 hash, VMValue value);
+	bool SetProperty(Table* fields, Uint32 hash, VMValue field, VMValue value);
 	void Push(VMValue value);
 	VMValue Pop();
 	void Pop(unsigned amount);
@@ -149,6 +154,8 @@ public:
 
 	bool DoIntegerConversion(VMValue& value);
 	bool DoDecimalConversion(VMValue& value);
+	bool DoIntegerConversion(VMValue& value, Uint32 hash);
+	bool DoDecimalConversion(VMValue& value, Uint32 hash);
 
 	bool CheckArgCount(int argCount, int expects);
 	bool CheckAtLeastArgCount(int argCount, int expects);
@@ -161,6 +168,7 @@ public:
 	ObjMap* GetMap(VMValue* args, int index);
 	ObjBoundMethod* GetBoundMethod(VMValue* args, int index);
 	ObjFunction* GetFunction(VMValue* args, int index);
+	ObjNative* GetNativeFunction(VMValue* args, int index);
 	VMValue GetCallable(VMValue* args, int index);
 	ObjInstance* GetInstance(VMValue* args, int index);
 	ObjStream* GetStream(VMValue* args, int index);
@@ -259,6 +267,7 @@ public:
 	VM_ADD_OPFUNC(OP_LOCATION_ELEMENT);
 	VM_ADD_OPFUNC(OP_LOAD_INDIRECT);
 	VM_ADD_OPFUNC(OP_STORE_INDIRECT);
+	VM_ADD_OPFUNC(OP_COPY_AND_LOAD_INDIRECT);
 #endif
 };
 

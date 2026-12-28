@@ -26,7 +26,7 @@ Uint32 Value::Hash(VMValue value) {
 			return ScriptHash::EncryptData(str->Chars, str->Length);
 		}
 		default:
-			return (uintptr_t)value.as.Object;
+			return (uintptr_t)value.as.Value.Object;
 		}
 		break;
 	default:
@@ -100,8 +100,15 @@ const char* Value::GetPrintableObjectName(VMValue value) {
 	switch (OBJECT_TYPE(value)) {
 	case OBJ_CLASS:
 		return AS_CLASS(value)->Name;
-	case OBJ_BOUND_METHOD:
-		return AS_BOUND_METHOD(value)->Method->Name;
+	case OBJ_BOUND_METHOD: {
+		ObjBoundMethod* bound = AS_BOUND_METHOD(value);
+
+		if (bound->IsBoundToNative()) {
+			return "native";
+		}
+
+		return ((ObjFunction*)bound->Method)->Name;
+	}
 	case OBJ_CLOSURE:
 		return AS_CLOSURE(value)->Function->Name;
 	case OBJ_FUNCTION:

@@ -10,6 +10,7 @@
 #include <HSL/TypeImpl/FunctionImpl.h>
 #include <HSL/TypeImpl/InstanceImpl.h>
 #include <HSL/TypeImpl/MapImpl.h>
+#include <HSL/TypeImpl/NativeFunctionImpl.h>
 #include <HSL/TypeImpl/StreamImpl.h>
 #include <HSL/TypeImpl/StringImpl.h>
 #include <HSL/VMThread.h>
@@ -21,9 +22,7 @@
 #include <HSL/Compiler.h>
 #endif
 
-#ifdef HSL_LIBRARY
 #include <HSL/API.h>
-#endif
 
 #ifdef USE_SDL
 #include <SDL2/SDL.h>
@@ -34,6 +33,9 @@ namespace hsl {
 #define OBJECTS_DIR_NAME "Objects/"
 
 #define MAX_VM_THREADS 8
+
+extern hsl_LockFunction LockFunction;
+extern hsl_UnlockFunction UnlockFunction;
 
 class ScriptManager {
 private:
@@ -47,12 +49,25 @@ private:
 #if defined(HSL_VM) && defined(VM_DEBUG)
 	HashMap<SourceFile*>* SourceFiles = nullptr;
 
-	static Uint32 GetBranchLimit();
 	void LoadSourceCodeLines(SourceFile* sourceFile, char* text);
-	void LoadSourceCodeLines(SourceFile* sourceFile, const char* sourceFilename);
 #endif
 
 	void InitThread(VMThread* thread);
+
+protected:
+	void Clear();
+
+	// These few can be overridden by the program that is using the library
+	virtual void OnDestroyObject(Obj* object);
+#ifdef HSL_VM
+	virtual bool ShouldLogGarbageCollection();
+	virtual void LogGarbageCollection(size_t startSize);
+	virtual Uint32 GetFilenameHash(const char* filename);
+#ifdef VM_DEBUG
+	virtual Uint32 GetBranchLimit();
+	virtual char* ReadSourceFile(const char* sourceFilename);
+#endif
+#endif
 
 public:
 #ifdef HSL_VM
@@ -91,12 +106,13 @@ public:
 	FunctionImpl* ImplFunction = nullptr;
 	InstanceImpl* ImplInstance = nullptr;
 	MapImpl* ImplMap = nullptr;
+	NativeFunctionImpl* ImplNativeFunction = nullptr;
 	StreamImpl* ImplStream = nullptr;
 	StringImpl* ImplString = nullptr;
 	HashMap<ObjClass*>* ImplClasses = nullptr;
 
 	ScriptManager();
-	~ScriptManager();
+	virtual ~ScriptManager();
 
 	void DestroyObject(Obj* object);
 	void FreeFunction(Obj* object);
@@ -110,11 +126,43 @@ public:
 	void RequestGarbageCollection(bool doLog);
 	void ForceGarbageCollection(bool doLog);
 	void ResetStack();
+	virtual void MarkRoots(GarbageCollector* gc);
+	virtual void MarkEntity(GarbageCollector* gc, Obj* object);
+	virtual void Print(const char* text);
+#ifdef HSL_LIBRARY
+	virtual hsl_ErrorResponse HandleRuntimeError(VMThread* thread, hsl_Result error, const char* text);
+#endif
+#ifdef VM_DEBUG
+	virtual void OnBreakpointEnter(VMThread* thread);
+	virtual void OnBreakpointExit(VMThread* thread);
+#endif
+	virtual void OnImportFailure(VMThread* thread, const char* scriptName);
+	virtual bool IterateWith(VMThread* thread, int state, VMValue receiver, WithIter* it, VMValue* newReceiver);
 #endif
 	static void Init();
 	static void Dispose();
-	bool Lock();
-	bool Unlock();
+	bool Lock() {
+#if defined(USE_SDL)
+		return SDL_LockMutex(GlobalLock) == 0;
+#else
+		if (!LockFunction || !UnlockFunction) {
+			return true;
+		}
+
+		return LockFunction((hsl_Context*)this);
+#endif
+	}
+	bool Unlock() {
+#if defined(USE_SDL)
+		return SDL_UnlockMutex(GlobalLock) == 0;
+#else
+		if (!LockFunction || !UnlockFunction) {
+			return true;
+		}
+
+		return UnlockFunction((hsl_Context*)this);
+#endif
+	}
 #ifdef HSL_VM
 	VMThread* NewThread();
 	void DisposeThread(VMThread* thread);
@@ -124,18 +172,20 @@ public:
 	void GlobalLinkDecimal(ObjClass* klass, const char* name, float* value);
 	void GlobalConstInteger(ObjClass* klass, const char* name, int value);
 	void GlobalConstDecimal(ObjClass* klass, const char* name, float value);
-	ObjClass* GetClassParent(Obj* object, ObjClass* klass);
+	virtual ObjClass* GetClassParent(Obj* object, ObjClass* klass);
 	bool GetClassMethod(ObjClass* klass, Uint32 hash, VMValue* callable);
 	bool GetClassMethod(Obj* object, ObjClass* klass, Uint32 hash, VMValue* callable);
 	bool ClassHasMethod(ObjClass* klass, Uint32 hash);
 #endif
-	void LinkStandardLibrary();
+	virtual void LinkStandardLibrary();
 #ifdef HSL_VM
 	Bytecode* ReadBytecode(BytecodeContainer bytecodeContainer);
 	Bytecode* ReadBytecode(Stream* stream);
+	ObjModule* LoadBytecode(Bytecode* bytecode, const char* filename, Uint32 filenameHash);
 	ObjModule* LoadBytecode(Bytecode* bytecode, const char* filename);
 	ObjModule* LoadBytecode(BytecodeContainer bytecodeContainer, const char* filename);
 	ObjModule* LoadBytecode(Stream* stream, const char* filename);
+	bool RunBytecode(VMThread* thread, Bytecode* bytecode, const char* filename, Uint32 filenameHash);
 	bool RunBytecode(VMThread* thread, BytecodeContainer bytecodeContainer, const char* filename);
 	bool RunBytecode(VMThread* thread, Stream* stream, const char* filename);
 #ifdef VM_DEBUG
@@ -143,11 +193,11 @@ public:
 #endif
 	bool CallFunction(const char* functionName);
 	VMValue FindFunction(const char* functionName);
-	bool ScriptExists(const char* name);
-	bool ClassExists(const char* className);
+	virtual bool ScriptExists(const char* name);
+	virtual bool ClassExists(const char* className);
 	bool IsClassLoaded(const char* className);
 	bool IsStandardLibraryClass(const char* className);
-	bool LoadScript(VMThread* thread, const char* filename);
+	virtual bool LoadScript(VMThread* thread, const char* filename);
 #ifdef HSL_COMPILER
 	bool LoadScriptFromStream(VMThread* thread, Stream* stream, const char* filename);
 	ObjModule* CompileScriptFromStream(VMThread* thread, Stream* stream, const char* filename);
@@ -164,7 +214,7 @@ public:
 	void SetWithIteratorHandler(hsl_WithIteratorHandler handler);
 	bool CallWithIteratorHandler(int state, VMValue receiver, int* index, VMValue* newReceiver);
 #endif
-	bool LoadObjectClass(VMThread* thread, const char* objectName);
+	virtual bool LoadObjectClass(VMThread* thread, const char* objectName);
 	ObjClass* GetObjectClass(const char* className);
 #ifdef VM_DEBUG
 	char* GetSourceCodeLine(const char* sourceFilename, int line);
@@ -208,7 +258,7 @@ public:
 	ObjClass* NewClass(Uint32 hash);
 	ObjClass* NewClass(const char* className);
 	ObjInstance* NewInstance(ObjClass* klass);
-	ObjBoundMethod* NewBoundMethod(ObjFunction* method, VMValue* args, Uint8 argCount);
+	ObjBoundMethod* NewBoundMethod(Obj* method, VMValue* args, Uint8 argCount);
 	ObjArray* NewArray();
 	ObjMap* NewMap();
 	ObjNamespace* NewNamespace(Uint32 hash);
