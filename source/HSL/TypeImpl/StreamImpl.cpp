@@ -10,7 +10,6 @@ namespace hsl {
 /***
 * \class Stream
 * \desc An abstraction of a continuous sequence of data.
-Use <ref Stream.FromResource> or <ref Stream.FromFile> to open a stream.
 */
 
 #define DEF_NATIVE TYPEIMPL_DEF_NATIVE
@@ -64,8 +63,7 @@ StreamImpl::StreamImpl(ScriptManager* manager) {
 }
 
 Obj* StreamImpl::Constructor(VMThread* thread) {
-	throw ScriptException("Cannot directly construct Stream! Use Stream.FromResource or Stream.FromFile.");
-	return nullptr;
+	throw ScriptException("Cannot directly construct Stream!");
 }
 
 ObjStream* StreamImpl::New(void* streamPtr, bool writable) {
