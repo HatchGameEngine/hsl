@@ -13,6 +13,8 @@ namespace hsl {
 Use <ref Stream.FromResource> or <ref Stream.FromFile> to open a stream.
 */
 
+#define DEF_NATIVE TYPEIMPL_DEF_NATIVE
+
 StreamImpl::StreamImpl(ScriptManager* manager) {
 	Manager = manager;
 	Class = Manager->NewClass(CLASS_STREAM);

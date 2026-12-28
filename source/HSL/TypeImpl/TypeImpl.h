@@ -6,8 +6,7 @@
 
 namespace hsl {
 
-#define DEF_NATIVE(methodName) \
-	Manager->DefineNative(Class, #methodName, VM##_##methodName)
+#define TYPEIMPL_DEF_NATIVE(methodName) Manager->DefineNative(Class, #methodName, VM##_##methodName)
 
 class ScriptManager;
 
