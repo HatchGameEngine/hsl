@@ -48,10 +48,10 @@ StringImpl::StringImpl(ScriptManager* manager) {
 	Manager->DefineNative(Class, "FromCodepoints", VM_FromCodepoints);
 #endif
 
-	TypeImpl::RegisterClass(manager, Class);
+	RegisterClass();
 
 #ifdef HSL_STDLIB
-	TypeImpl::ExposeClass(manager, Class);
+	ExposeClass();
 #endif
 }
 
@@ -109,7 +109,7 @@ bool StringImpl::VM_ElementGet(Obj* object, VMValue at, VMValue* result, VMThrea
 
 #ifdef HAVE_NANOPRINTF
 /***
- * String.Format
+ * \method Format
  * \desc Formats a format string according to the given format specifiers.<br/>\
 A <b>format specifier</b> is a string of the form: <code>%[flags][width][.precision][conversion specifier]</code> where a <b>conversion specifier</b> must be one of the following:<br/>\
 <ul><li>`d`: Integers</li>\
@@ -146,7 +146,6 @@ A <b>width sub-specifier</b> is used in conjunction with the flags:<br/>\
 </li>\
 <li>A full stop (`.`) followed by an asterisk (`*`): This functions the same as the above, but the precision is given in the next argument as an integer value.</li>\
 </ul>
- * \param string (string): The format string.
  * \paramOpt values (value): Variable arguments.
  * \return string Returns a string value.
  * \ns String
@@ -172,9 +171,8 @@ VMValue StringImpl::VM_Format(int argCount, VMValue* args, VMThread* thread) {
 #endif
 
 /***
- * String.Split
+ * \method Split
  * \desc Splits a string by a delimiter.
- * \param string (string): The string to split.
  * \param delimiter (string): The delimiter string.
  * \return array Returns an array of string values.
  * \ns String
@@ -201,9 +199,8 @@ VMValue StringImpl::VM_Split(int argCount, VMValue* args, VMThread* thread) {
 	return NULL_VAL;
 }
 /***
- * String.CharAt
+ * \method CharAt
  * \desc Gets the 8-bit value of the character at the specified index.
- * \param string (string): The string containing the character.
  * \param index (integer): The character index to check.
  * \return integer Returns the value as an integer.
  * \ns String
@@ -216,9 +213,8 @@ VMValue StringImpl::VM_CharAt(int argCount, VMValue* args, VMThread* thread) {
 	return INTEGER_VAL((Uint8)string[n]);
 }
 /***
- * String.CodepointAt
+ * \method CodepointAt
  * \desc Gets the codepoint value of the character at the specified index.
- * \param string (string): The string containing the character.
  * \param index (integer): The character index to check.
  * \return integer Returns the value as an integer.
  * \ns String
@@ -244,9 +240,8 @@ VMValue StringImpl::VM_CodepointAt(int argCount, VMValue* args, VMThread* thread
 	return INTEGER_VAL(StringUtils::DecodeUTF8Char(chr, numBytes));
 }
 /***
- * String.Length
+ * \method Length
  * \desc Gets the length of the string value.
- * \param string (string): The input string.
  * \return integer Returns the length of the string value as an integer.
  * \ns String
  */
@@ -270,9 +265,8 @@ VMValue StringImpl::VM_Compare(int argCount, VMValue* args, VMThread* thread) {
 	return INTEGER_VAL((int)strcmp(stringA, stringB));
 }
 /***
- * String.IndexOf
+ * \method IndexOf
  * \desc Get the first index at which the substring occurs in the string.
- * \param string (string): The string to compare.
  * \param substring (string): The substring to search for.
  * \return integer Returns the index as an integer.
  * \ns String
@@ -288,9 +282,8 @@ VMValue StringImpl::VM_IndexOf(int argCount, VMValue* args, VMThread* thread) {
 	return INTEGER_VAL((int)(find - string));
 }
 /***
- * String.Contains
+ * \method Contains
  * \desc Searches for whether a substring is within a string value.
- * \param string (string): The string to compare.
  * \param substring (string): The substring to search for.
  * \return boolean Returns a boolean value.
  * \ns String
@@ -302,9 +295,8 @@ VMValue StringImpl::VM_Contains(int argCount, VMValue* args, VMThread* thread) {
 	return INTEGER_VAL((int)(!!strstr(string, substring)));
 }
 /***
- * String.Substring
+ * \method Substring
  * \desc Get a string value from a portion of a larger string value.
- * \param string (string): The input string.
  * \param startIndex (integer): The starting index of the substring.
  * \param length (integer): The length of the substring.
  * \return string Returns a string value.
@@ -329,9 +321,8 @@ VMValue StringImpl::VM_Substring(int argCount, VMValue* args, VMThread* thread) 
 	return obj;
 }
 /***
- * String.ToUpperCase
+ * \method ToUpperCase
  * \desc Convert a string value to its uppercase representation.
- * \param string (string): The string to make uppercase.
  * \return string Returns a uppercase string value.
  * \ns String
  */
@@ -360,9 +351,8 @@ VMValue StringImpl::VM_ToUpperCase(int argCount, VMValue* args, VMThread* thread
 	return obj;
 }
 /***
- * String.ToLowerCase
+ * \method ToLowerCase
  * \desc Convert a string value to its lowercase representation.
- * \param string (string): The string to make lowercase.
  * \return string Returns a lowercase string value.
  * \ns String
  */
@@ -388,9 +378,8 @@ VMValue StringImpl::VM_ToLowerCase(int argCount, VMValue* args, VMThread* thread
 	return obj;
 }
 /***
- * String.LastIndexOf
+ * \method LastIndexOf
  * \desc Get the last index at which the substring occurs in the string.
- * \param string (string): The string to compare.
  * \param substring (string): The substring to search for.
  * \return integer Returns the index as an integer.
  * \ns String
@@ -418,9 +407,8 @@ VMValue StringImpl::VM_LastIndexOf(int argCount, VMValue* args, VMThread* thread
 	return INTEGER_VAL((int)(find - string));
 }
 /***
- * String.ParseInteger
+ * \method ParseInteger
  * \desc Converts a string value to an integer value, if possible.
- * \param string (string): The string to parse.
  * \paramOpt radix (integer): The numerical base, or radix. If `0`, the radix is detected by the value of `string`: <br/>\
 If <param string> begins with `0x`, it is a hexadecimal number (base 16);<br/>\
 Else, if <param string> begins with `0`, it is an octal number (base 8);<br/>\
@@ -440,9 +428,8 @@ VMValue StringImpl::VM_ParseInteger(int argCount, VMValue* args, VMThread* threa
 	return INTEGER_VAL((int)strtol(string, NULL, radix));
 }
 /***
- * String.ParseDecimal
+ * \method ParseDecimal
  * \desc Convert a string value to a decimal value if possible.
- * \param string (string): The string to parse.
  * \return decimal Returns the value as a decimal.
  * \ns String
  */
@@ -452,9 +439,8 @@ VMValue StringImpl::VM_ParseDecimal(int argCount, VMValue* args, VMThread* threa
 	return DECIMAL_VAL((float)strtod(string, NULL));
 }
 /***
- * String.GetCodepoints
+ * \method GetCodepoints
  * \desc Gets a list of UCS codepoints from UTF-8 text.
- * \param string (string): The UTF-8 string.
  * \return array Returns an array of Integer values.
  * \ns String
  */

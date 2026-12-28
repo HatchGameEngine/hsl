@@ -23,10 +23,10 @@ NativeFunctionImpl::NativeFunctionImpl(ScriptManager* manager) {
 	Manager->DefineNative(Class, "BindArguments", VM_BindArguments);
 #endif
 
-	TypeImpl::RegisterClass(manager, Class);
+	RegisterClass();
 
 #ifdef HSL_STDLIB
-	TypeImpl::ExposeClass(manager, Class);
+	ExposeClass();
 #endif
 }
 

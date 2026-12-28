@@ -26,7 +26,11 @@ MapImpl::MapImpl(ScriptManager* manager) {
 	Manager->DefineNative(Class, "iteratorValue", VM_IteratorValue);
 #endif
 
-	TypeImpl::RegisterClass(manager, Class);
+	RegisterClass();
+
+#ifdef HSL_STDLIB
+	ExposeClass();
+#endif
 }
 
 Obj* MapImpl::Allocate() {

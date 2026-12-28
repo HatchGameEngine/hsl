@@ -3,19 +3,21 @@
 
 namespace hsl {
 
-void TypeImpl::Init() {}
-
-void TypeImpl::Dispose() {}
-
-void TypeImpl::RegisterClass(ScriptManager* manager, ObjClass* klass) {
+void TypeImpl::RegisterClass(ObjClass* klass) {
 #ifdef HSL_VM
-	manager->ImplClasses->Put(klass->Hash, klass);
+	Manager->ImplClasses->Put(klass->Hash, klass);
 #endif
 }
 
-void TypeImpl::ExposeClass(ScriptManager* manager, ObjClass* klass) {
+void TypeImpl::RegisterClass() {
 #ifdef HSL_VM
-	manager->Globals->Put(klass->Name, OBJECT_VAL(klass));
+	Manager->ImplClasses->Put(Class->Hash, Class);
+#endif
+}
+
+void TypeImpl::ExposeClass() {
+#ifdef HSL_VM
+	Manager->Globals->Put(Class->Name, OBJECT_VAL(Class));
 #endif
 }
 

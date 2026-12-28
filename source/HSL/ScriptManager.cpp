@@ -2,6 +2,13 @@
 #include <HSL/Bytecode.h>
 #include <HSL/HSL.h>
 #include <HSL/ScriptManager.h>
+#include <HSL/TypeImpl/ArrayImpl.h>
+#include <HSL/TypeImpl/FunctionImpl.h>
+#include <HSL/TypeImpl/InstanceImpl.h>
+#include <HSL/TypeImpl/MapImpl.h>
+#include <HSL/TypeImpl/NativeFunctionImpl.h>
+#include <HSL/TypeImpl/StreamImpl.h>
+#include <HSL/TypeImpl/StringImpl.h>
 #include <HSL/TypeImpl/TypeImpl.h>
 #include <HSL/Value.h>
 #include <HSL/ValuePrinter.h>
@@ -144,9 +151,7 @@ ScriptManager::ScriptManager() {
 	GlobalLock = SDL_CreateMutex();
 #endif
 }
-void ScriptManager::Init() {
-	TypeImpl::Init();
-}
+void ScriptManager::Init() {}
 #if defined(HSL_VM) && defined(VM_DEBUG)
 Uint32 ScriptManager::GetBranchLimit() {
 	int branchLimit = 0;
@@ -308,9 +313,7 @@ void ScriptManager::Clear() {
 	}
 #endif
 }
-void ScriptManager::Dispose() {
-	TypeImpl::Dispose();
-}
+void ScriptManager::Dispose() {}
 void ScriptManager::FreeFunction(Obj* object) {
 	ObjFunction* function = (ObjFunction*)object;
 

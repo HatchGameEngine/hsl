@@ -6,21 +6,20 @@
 
 namespace hsl {
 
+#define DEF_NATIVE(methodName) \
+	Manager->DefineNative(Class, #methodName, VM##_##methodName)
+
 class ScriptManager;
 
 class TypeImpl {
-private:
-	static HashMap<const char*>* PrintableClassNames;
+protected:
+	void RegisterClass();
+	void RegisterClass(ObjClass* klass);
+	void ExposeClass();
 
 public:
 	ScriptManager* Manager;
 	ObjClass* Class;
-
-	static void Init();
-	static void Dispose();
-
-	static void RegisterClass(ScriptManager* manager, ObjClass* klass);
-	static void ExposeClass(ScriptManager* manager, ObjClass* klass);
 };
 
 }

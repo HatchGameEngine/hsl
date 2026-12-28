@@ -33,10 +33,10 @@ ArrayImpl::ArrayImpl(ScriptManager* manager) {
 	Manager->DefineNative(Class, "iteratorValue", VM_IteratorValue);
 #endif
 
-	TypeImpl::RegisterClass(manager, Class);
+	RegisterClass();
 
 #ifdef HSL_STDLIB
-	TypeImpl::ExposeClass(manager, Class);
+	ExposeClass();
 #endif
 }
 
@@ -120,9 +120,8 @@ VMValue ArrayImpl::VM_Create(int argCount, VMValue* args, VMThread* thread) {
 	return NULL_VAL;
 }
 /***
- * Array.Length
+ * \method Length
  * \desc Gets the length of an array.
- * \param array (array): Array to get the length of.
  * \return integer Length of the array.
  * \ns Array
  */
@@ -138,9 +137,8 @@ VMValue ArrayImpl::VM_Length(int argCount, VMValue* args, VMThread* thread) {
 	return INTEGER_VAL(0);
 }
 /***
- * Array.Push
+ * \method Push
  * \desc Adds a value to the end of an array.
- * \param array (array): Array to get the length of.
  * \param value (value): Value to add to the array.
  * \ns Array
  */
@@ -155,9 +153,8 @@ VMValue ArrayImpl::VM_Push(int argCount, VMValue* args, VMThread* thread) {
 	return NULL_VAL;
 }
 /***
- * Array.Pop
+ * \method Pop
  * \desc Gets the value at the end of an array, and removes it.
- * \param array (array): Array to get the length of.
  * \return value The value from the end of the array.
  * \ns Array
  */
@@ -179,9 +176,8 @@ VMValue ArrayImpl::VM_Pop(int argCount, VMValue* args, VMThread* thread) {
 	return NULL_VAL;
 }
 /***
- * Array.Insert
+ * \method Insert
  * \desc Inserts a value at an index of an array.
- * \param array (array): Array to insert value.
  * \param index (integer): Index to insert value.
  * \param value (value): Value to insert.
  * \ns Array
@@ -205,9 +201,8 @@ VMValue ArrayImpl::VM_Insert(int argCount, VMValue* args, VMThread* thread) {
 	return NULL_VAL;
 }
 /***
- * Array.Erase
+ * \method Erase
  * \desc Erases a value at an index of an array.
- * \param array (array): Array to erase value.
  * \param index (integer): Index to erase value.
  * \ns Array
  */
@@ -230,9 +225,8 @@ VMValue ArrayImpl::VM_Erase(int argCount, VMValue* args, VMThread* thread) {
 	return NULL_VAL;
 }
 /***
- * Array.Clear
+ * \method Clear
  * \desc Clears an array.
- * \param array (array): Array to clear.
  * \ns Array
  */
 VMValue ArrayImpl::VM_Clear(int argCount, VMValue* args, VMThread* thread) {
@@ -246,9 +240,8 @@ VMValue ArrayImpl::VM_Clear(int argCount, VMValue* args, VMThread* thread) {
 	return NULL_VAL;
 }
 /***
- * Array.Shift
+ * \method Shift
  * \desc Rotates the array in the desired direction.
- * \param array (array): Array to shift.
  * \param toRight (boolean): Whether to rotate the array to the right or not.
  * \ns Array
  */
@@ -277,9 +270,8 @@ VMValue ArrayImpl::VM_Shift(int argCount, VMValue* args, VMThread* thread) {
 	return NULL_VAL;
 }
 /***
- * Array.SetAll
+ * \method SetAll
  * \desc Sets values in the array from startIndex to endIndex (includes the value at endIndex.)
- * \param array (array): Array to set values to.
  * \param startIndex (integer): Index of value to start setting. (`-1` for first index)
  * \param endIndex (integer): Index of value to end setting. (`-1` for last index)
  * \param value (value): Value to set to.
@@ -327,9 +319,8 @@ VMValue ArrayImpl::VM_SetAll(int argCount, VMValue* args, VMThread* thread) {
 	return NULL_VAL;
 }
 /***
- * Array.Reverse
+ * \method Reverse
  * \desc Reverses the elements of an array through the specified range, exclusive. The array is reversed from `startIndex` to, but not including, `endIndex`.
- * \param array (array): Array to reverse.
  * \paramOpt startIndex (integer): Start range. (default: `0`)
  * \paramOpt endIndex (integer): End range. (default: size of array)
  * \ns Array
@@ -360,9 +351,8 @@ VMValue ArrayImpl::VM_Reverse(int argCount, VMValue* args, VMThread* thread) {
 	return NULL_VAL;
 }
 /***
- * Array.Sort
+ * \method Sort
  * \desc Sorts the entries of the given array.
- * \param array (array): Array to sort.
  * \paramOpt compFunction (function): Comparison function. If not given, a default comparison function is used; the entries of the array are sorted in ascending order, and non-numeric values do not participate in the comparison.
  * \ns Array
  */

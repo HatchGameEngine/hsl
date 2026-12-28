@@ -6,13 +6,6 @@
 #include <HSL/Exceptions/ScriptException.h>
 #include <HSL/HashMap.h>
 #include <HSL/Types.h>
-#include <HSL/TypeImpl/ArrayImpl.h>
-#include <HSL/TypeImpl/FunctionImpl.h>
-#include <HSL/TypeImpl/InstanceImpl.h>
-#include <HSL/TypeImpl/MapImpl.h>
-#include <HSL/TypeImpl/NativeFunctionImpl.h>
-#include <HSL/TypeImpl/StreamImpl.h>
-#include <HSL/TypeImpl/StringImpl.h>
 #include <HSL/VMThread.h>
 #include <Includes/Types.h>
 #include <IO/MemoryStream.h>
@@ -35,6 +28,14 @@ namespace hsl {
 #define OBJECTS_DIR_NAME "Objects/"
 
 #define MAX_VM_THREADS 8
+
+class ArrayImpl;
+class FunctionImpl;
+class InstanceImpl;
+class MapImpl;
+class NativeFunctionImpl;
+class StreamImpl;
+class StringImpl;
 
 class ScriptManager {
 private:

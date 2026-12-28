@@ -21,10 +21,10 @@ FunctionImpl::FunctionImpl(ScriptManager* manager) {
 	Manager->DefineNative(Class, "bindArguments", VM_BindArguments);
 #endif
 
-	TypeImpl::RegisterClass(manager, Class);
+	RegisterClass();
 
 #ifdef HSL_STDLIB
-	TypeImpl::ExposeClass(manager, Class);
+	ExposeClass();
 #endif
 }
 
