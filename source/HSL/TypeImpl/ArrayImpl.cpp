@@ -308,7 +308,7 @@ VMValue ArrayImpl::VM_SetAll(int argCount, VMValue* args, VMThread* thread) {
 
 			size_t endIndex;
 			if (endIndexArg < 0) {
-				endIndex = 0;
+				endIndex = arraySize - 1;
 			}
 			else if ((size_t)endIndexArg >= arraySize) {
 				endIndex = arraySize - 1;
