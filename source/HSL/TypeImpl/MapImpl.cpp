@@ -137,7 +137,7 @@ VMValue MapImpl::VM_Iterate(int argCount, VMValue* args, VMThread* thread) {
 		key = map->Values->GetNextKey(thread->GetInteger(args, 1));
 	}
 
-	if (key != 0xFFFFFFFF) {
+	if ((unsigned)key != 0xFFFFFFFF) {
 		return INTEGER_VAL(key);
 	}
 

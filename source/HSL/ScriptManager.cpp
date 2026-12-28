@@ -944,7 +944,7 @@ ObjFunction* ScriptManager::GetFunctionAtScriptLine(ObjModule* module, int lineN
 			continue;
 		}
 
-		for (int offset = 0; offset < chunk->Count;) {
+		for (size_t offset = 0; offset < chunk->Count;) {
 			int line = chunk->Lines[offset] & 0xFFFF;
 			if (line == lineNum) {
 				return function;
@@ -1104,7 +1104,7 @@ char* ScriptManager::GetSourceCodeLine(const char* sourceFilename, int line) {
 		sourceFile = SourceFiles->Get(sourceFilename);
 	}
 
-	if (!sourceFile->Exists || line < 1 || line > sourceFile->Lines.size()) {
+	if (!sourceFile->Exists || line < 1 || (size_t)line > sourceFile->Lines.size()) {
 		return nullptr;
 	}
 

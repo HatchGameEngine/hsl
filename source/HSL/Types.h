@@ -106,8 +106,8 @@ struct ChunkLocal {
 };
 
 struct Chunk {
-	int Count;
-	int Capacity;
+	size_t Count;
+	size_t Capacity;
 	Uint8* Code;
 	Uint32* Breakpoints;
 	Uint16 BreakpointCount;

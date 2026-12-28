@@ -289,24 +289,32 @@ VMValue ArrayImpl::VM_SetAll(int argCount, VMValue* args, VMThread* thread) {
 	thread->CheckArgCount(argCount, 4);
 	if (thread->Manager->Lock()) {
 		ObjArray* array = thread->GetArray(args, 0);
-		size_t startIndex = thread->GetInteger(args, 1);
-		size_t endIndex = thread->GetInteger(args, 2);
+		int startIndexArg = thread->GetInteger(args, 1);
+		int endIndexArg = thread->GetInteger(args, 2);
 		VMValue value = args[3];
 
 		size_t arraySize = array->Values->size();
 		if (arraySize > 0) {
-			if (startIndex < 0) {
+			size_t startIndex;
+			if (startIndexArg < 0) {
 				startIndex = 0;
 			}
-			else if (startIndex >= arraySize) {
+			else if ((size_t)startIndexArg >= arraySize) {
 				startIndex = arraySize - 1;
 			}
+			else {
+				startIndex = (size_t)startIndexArg;
+			}
 
-			if (endIndex < 0) {
+			size_t endIndex;
+			if (endIndexArg < 0) {
+				endIndex = 0;
+			}
+			else if ((size_t)endIndexArg >= arraySize) {
 				endIndex = arraySize - 1;
 			}
-			else if (endIndex >= arraySize) {
-				endIndex = arraySize - 1;
+			else {
+				endIndex = (size_t)endIndexArg;
 			}
 
 			for (size_t i = startIndex; i <= endIndex; i++) {
@@ -414,7 +422,7 @@ VMValue ArrayImpl::VM_Iterate(int argCount, VMValue* args, VMThread* thread) {
 	}
 	else if (!IS_NULL(args[1])) {
 		int iteration = thread->GetInteger(args, 1) + 1;
-		if (iteration >= 0 && iteration < array->Values->size()) {
+		if (iteration >= 0 && (size_t)iteration < array->Values->size()) {
 			return INTEGER_VAL(iteration);
 		}
 	}

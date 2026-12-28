@@ -137,7 +137,7 @@ void Chunk::DeleteLocals(std::vector<ChunkLocal>* locals) {
 void Chunk::SetupOpfuncs() {
 	if (!OpcodeCount) {
 		// try to get it manually thru iterating it (for version <= 2 bytecode)
-		for (int offset = 0; offset < Count;) {
+		for (size_t offset = 0; offset < Count;) {
 			offset += Bytecode::GetTotalOpcodeSize(Code + offset);
 			OpcodeCount++;
 		}

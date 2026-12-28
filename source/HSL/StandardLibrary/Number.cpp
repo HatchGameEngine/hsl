@@ -33,6 +33,7 @@ VMValue Number_ToString(int argCount, VMValue* args, VMThread* thread) {
 			thread->Manager->Unlock();
 			return string;
 		}
+		break;
 	}
 	case VAL_INTEGER:
 	case VAL_LINKED_INTEGER: {
@@ -50,6 +51,7 @@ VMValue Number_ToString(int argCount, VMValue* args, VMThread* thread) {
 			thread->Manager->Unlock();
 			return string;
 		}
+		break;
 	}
 	default:
 		thread->ThrowRuntimeError("Expected argument %d to be of type %s instead of %s.",

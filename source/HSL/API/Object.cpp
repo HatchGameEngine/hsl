@@ -398,7 +398,6 @@ hsl_Result hsl_field_set_internal(VMThread* thread, VMValue object, Uint32 hash,
 
 	if (IS_INSTANCEABLE(object)) {
 		ObjInstance* instance = AS_INSTANCE(object);
-		ObjClass* klass = instance->Object.Class;
 		fields = instance->Fields;
 		if (callSetter) {
 			setter = instance->PropertySet;
@@ -728,7 +727,6 @@ hsl_Result hsl_remove_field_internal(VMThread* thread, VMValue object, Uint32 ha
 
 	if (IS_INSTANCEABLE(object)) {
 		ObjInstance* instance = AS_INSTANCE(object);
-		ObjClass* klass = instance->Object.Class;
 		fields = instance->Fields;
 	}
 	else if (IS_CLASS(object)) {
