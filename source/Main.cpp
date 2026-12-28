@@ -1,8 +1,8 @@
 #include <HSL/Bytecode.h>
 #include <HSL/BytecodeDebugger.h>
 #include <HSL/CompilerSettings.h>
+#include <HSL/HSL.h>
 #include <HSL/ScriptManager.h>
-#include <HSL/Version.h>
 #include <HSL/Exceptions/CompilerErrorException.h>
 #include <HSL/Exceptions/ScriptREPLException.h>
 #include <Includes/Types.h>
@@ -60,11 +60,9 @@ ScriptManager* GlobalScriptManager = nullptr;
 
 bool CompileCode = false;
 bool PrintChunks = false;
-bool PrintGarbageCollectionOutput = false;
 
 const char* InputFilename = nullptr;
 const char* OutputFilename = nullptr;
-std::string ScriptsDirectory;
 
 #ifdef HSL_COMPILER
 const char* SourceFilename = nullptr;
@@ -92,44 +90,11 @@ bool StartDebugger = false;
 
 bool IsInREPL = false;
 
-void InitSubsystems() {
-	Log::Init();
-#ifdef USE_CLOCK
-	Clock::Init();
-#endif
-
-	Bytecode::MakeOpcodeInfo();
-
-#ifdef HSL_COMPILER
-	Compiler::Init();
-#endif
-
-	ScriptManager::Init();
-
-#ifdef VM_DEBUG
-	VMThreadDebugger::Initialize();
-#endif
-}
-
-void DisposeSubsystems() {
-	ScriptManager::Dispose();
-#ifdef HSL_COMPILER
-	Compiler::Dispose();
-#endif
-#ifdef VM_DEBUG
-	VMThreadDebugger::Dispose();
-#endif
-
-	Bytecode::FreeOpcodeInfo();
-
-	Log::Close();
-}
-
 void StandaloneExit(std::string error) {
 #ifdef HSL_LIBRARY
 	throw std::runtime_error(error);
 #else
-	DisposeSubsystems();
+	Dispose();
 	exit(-1);
 #endif
 }
@@ -148,43 +113,6 @@ hsl_ErrorResponse HandleVMRuntimeError(ScriptManager* manager, hsl_Result error,
 
 bool InStandaloneREPL() {
 	return IsInREPL;
-}
-
-bool ShouldShowGarbageCollectionOutput() {
-	return PrintGarbageCollectionOutput;
-}
-
-const char* GetScriptsDirectory() {
-	if (ScriptsDirectory.size() > 0) {
-		return ScriptsDirectory.c_str();
-	}
-
-	return nullptr;
-}
-
-void SetScriptsDirectory(const char* path) {
-	if (path == nullptr) {
-		ScriptsDirectory = "";
-		return;
-	}
-
-	ScriptsDirectory = std::string(path);
-}
-
-void SetScriptManagerLockFunction(hsl_LockFunction function) {
-	ScriptManager::LockFunction = function;
-}
-
-void SetScriptManagerUnlockFunction(hsl_UnlockFunction function) {
-	ScriptManager::UnlockFunction = function;
-}
-
-const char* GetVersionText() {
-#ifdef GIT_COMMIT_HASH
-	return "HSL " HSL_VERSION " (commit " GIT_COMMIT_HASH ")";
-#else
-	return "HSL " HSL_VERSION;
-#endif
 }
 
 #if defined(VM_DEBUG) && !defined(HSL_LIBRARY)
@@ -434,7 +362,7 @@ void REPLMain() {
 				Log::PrintSimple("\n");
 			}
 
-			GlobalScriptManager->RequestGarbageCollection(PrintGarbageCollectionOutput);
+			GlobalScriptManager->RequestGarbageCollection(ShouldShowGarbageCollectionOutput());
 		} catch (const ScriptREPLException& error) {
 			Log::PrintSimple("%s\n", error.what());
 		}
@@ -554,12 +482,12 @@ void ParseArgs(int argc, char* args[]) {
 			PrintChunks = true;
 		}
 		else if (arg == "--print-gc-output") {
-			PrintGarbageCollectionOutput = true;
+			SetShowGarbageCollectionOutput(true);
 		}
 		else if (arg == "--scripts-dir") {
 			if (i + 1 < argc && nextArg != "--") {
 				i++;
-				ScriptsDirectory = nextArg;
+				SetScriptsDirectory(nextArg.c_str());
 			}
 			else {
 				printf("Must specify path\n");
@@ -659,7 +587,7 @@ int Main(int argc, char* args[]) {
 
 	int result = 0;
 
-	InitSubsystems();
+	Init();
 
 	GlobalScriptManager = new ScriptManager;
 #ifdef HSL_VM
@@ -716,7 +644,7 @@ int Main(int argc, char* args[]) {
 		GlobalScriptManager = nullptr;
 	}
 
-	DisposeSubsystems();
+	Dispose();
 
 	return result;
 }

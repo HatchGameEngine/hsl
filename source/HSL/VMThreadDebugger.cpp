@@ -2,6 +2,7 @@
 
 #ifdef VM_DEBUG
 #include <HSL/Bytecode.h>
+#include <HSL/HSL.h>
 #include <HSL/ScriptManager.h>
 #include <HSL/ScriptREPL.h>
 #include <HSL/Value.h>

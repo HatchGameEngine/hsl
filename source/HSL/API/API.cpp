@@ -1,5 +1,6 @@
 #ifdef HSL_LIBRARY
 #include <HSL/API.h>
+#include <HSL/HSL.h>
 #include <HSL/ScriptManager.h>
 #include <Main.h>
 #include <Utilities/Log.h>
@@ -12,13 +13,13 @@ const char* hsl_get_version() {
 }
 
 hsl_Result hsl_init() {
-	InitSubsystems();
+	Init();
 
 	return HSL_OK;
 }
 
 void hsl_finish() {
-	DisposeSubsystems();
+	Dispose();
 }
 
 hsl_Result hsl_set_scripts_directory(const char* directory) {

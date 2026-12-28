@@ -1,4 +1,5 @@
 #include <HSL/Bytecode.h>
+#include <HSL/HSL.h>
 #include <HSL/ScriptManager.h>
 #include <HSL/TypeImpl/TypeImpl.h>
 #include <HSL/Value.h>

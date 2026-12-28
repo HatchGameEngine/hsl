@@ -50,6 +50,7 @@ option(USING_CLOCK "Build with clock" OFF)
 set(HSL_MAIN_SOURCES
   source/HSL/Bytecode.cpp
   source/HSL/BytecodeDebugger.cpp
+  source/HSL/HSL.cpp
   source/HSL/ScriptHash.cpp
   source/HSL/ScriptManager.cpp
   source/HSL/ScriptREPL.cpp
