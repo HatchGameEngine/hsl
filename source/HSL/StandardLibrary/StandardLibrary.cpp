@@ -12,34 +12,37 @@ void StandardLibrary::Link(ScriptManager* manager) {
 	klass = manager->NewClass(#className); \
 	manager->Constants->Put(#className, OBJECT_VAL(klass))
 
-#define DEF_NATIVE(className, funcName) \
-	manager->DefineNative(klass, #funcName, stdlib::className##_##funcName) \
+#define DEF_FUNCTION(className, funcName) manager->DefineNative(klass, #funcName, stdlib::className##_##funcName)
 
 #ifdef HSL_VM
+#ifdef HSL_STDLIB_FILE
 	// #region File
 	/***
 	* \class File
 	* \desc Filesystem file manipulation.
 	*/
 	INIT_CLASS(File);
-	DEF_NATIVE(File, Exists);
-	DEF_NATIVE(File, ReadAllText);
-	DEF_NATIVE(File, WriteAllText);
+	DEF_FUNCTION(File, Exists);
+	DEF_FUNCTION(File, ReadAllText);
+	DEF_FUNCTION(File, WriteAllText);
 	// #endregion
+#endif
 
+#ifdef HSL_STDLIB_NUMBER
 	// #region Number
 	/***
 	* \class Number
 	* \desc Number type related functions.
 	*/
 	INIT_CLASS(Number);
-	DEF_NATIVE(Number, ToString);
-	DEF_NATIVE(Number, AsInteger);
-	DEF_NATIVE(Number, AsDecimal);
+	DEF_FUNCTION(Number, ToString);
+	DEF_FUNCTION(Number, AsInteger);
+	DEF_FUNCTION(Number, AsDecimal);
 	// #endregion
 #endif
+#endif
 
-#undef DEF_NATIVE
+#undef DEF_FUNCTION
 #undef INIT_CLASS
 }
 
