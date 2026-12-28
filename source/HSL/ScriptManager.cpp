@@ -26,6 +26,9 @@
 
 namespace hsl {
 
+hsl_LockFunction ScriptManager::LockFunction = nullptr;
+hsl_UnlockFunction ScriptManager::UnlockFunction = nullptr;
+
 #ifdef HSL_VM
 bool ScriptManager::LoadAllClasses = false;
 

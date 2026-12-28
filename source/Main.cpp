@@ -74,9 +74,6 @@ bool WriteDebugInfo = true;
 bool WriteSourceFilename = true;
 #endif
 
-hsl_LockFunction LockFunction = nullptr;
-hsl_UnlockFunction UnlockFunction = nullptr;
-
 #ifdef HSL_STANDALONE_RUNNER
 bool ExecuteCode = true;
 #endif
@@ -175,11 +172,11 @@ void SetScriptsDirectory(const char* path) {
 }
 
 void SetScriptManagerLockFunction(hsl_LockFunction function) {
-	LockFunction = function;
+	ScriptManager::LockFunction = function;
 }
 
 void SetScriptManagerUnlockFunction(hsl_UnlockFunction function) {
-	UnlockFunction = function;
+	ScriptManager::UnlockFunction = function;
 }
 
 const char* GetVersionText() {

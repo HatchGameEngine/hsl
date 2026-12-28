@@ -70,6 +70,8 @@ protected:
 #endif
 
 public:
+	static hsl_LockFunction LockFunction;
+	static hsl_UnlockFunction UnlockFunction;
 #ifdef HSL_VM
 	static bool LoadAllClasses;
 #ifdef VM_DEBUG
