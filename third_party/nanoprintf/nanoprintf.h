@@ -40,7 +40,7 @@ extern "C" {
 // This function returns an ObjString containing the fully-formatted string.
 
 NPF_VISIBILITY hsl::ObjString*
-npf_vpprintf(char const* format, int argCount, hsl::VMValue* args, Uint32 threadID);
+npf_vpprintf(char const* format, int argCount, hsl::VMValue* args, hsl::VMThread* threadID);
 
 #ifdef __cplusplus
 }
