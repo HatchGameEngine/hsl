@@ -227,7 +227,20 @@ VMValue StringImpl::VM_CodepointAt(int argCount, VMValue* args, VMThread* thread
 	char* string = thread->GetString(args, 0);
 	int n = thread->GetInteger(args, 1);
 
-	return INTEGER_VAL(StringUtils::DecodeUTF8Char(string, n));
+	if (!string || n < 0) {
+		return INTEGER_VAL(0);
+	}
+
+	int numBytes = 1;
+	const char* chr = string;
+	for (int i = 0; i < n && *chr; i++) {
+		StringUtils::DecodeUTF8Char(chr, numBytes);
+		while (numBytes-- && *chr) {
+			chr++;
+		}
+	}
+
+	return INTEGER_VAL(StringUtils::DecodeUTF8Char(chr, numBytes));
 }
 /***
  * String.Length
