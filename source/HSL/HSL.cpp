@@ -74,12 +74,12 @@ void SetScriptsDirectory(const char* path) {
 	ScriptsDirectory = std::string(path);
 }
 
-void SetScriptManagerLockFunction(hsl_LockFunction function) {
-	ScriptManager::LockFunction = function;
+void SetScriptManagerLockFunction(LockFunction function) {
+	ScriptManager::GlobalLockFunction = function;
 }
 
-void SetScriptManagerUnlockFunction(hsl_UnlockFunction function) {
-	ScriptManager::UnlockFunction = function;
+void SetScriptManagerUnlockFunction(UnlockFunction function) {
+	ScriptManager::GlobalUnlockFunction = function;
 }
 
 const char* GetVersionText() {

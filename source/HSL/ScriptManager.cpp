@@ -1,3 +1,4 @@
+#include <HSL/API.h>
 #include <HSL/Bytecode.h>
 #include <HSL/HSL.h>
 #include <HSL/ScriptManager.h>
@@ -27,8 +28,8 @@
 
 namespace hsl {
 
-hsl_LockFunction ScriptManager::LockFunction = nullptr;
-hsl_UnlockFunction ScriptManager::UnlockFunction = nullptr;
+LockFunction ScriptManager::GlobalLockFunction = nullptr;
+UnlockFunction ScriptManager::GlobalUnlockFunction = nullptr;
 
 #ifdef HSL_VM
 bool ScriptManager::LoadAllClasses = false;

@@ -29,13 +29,13 @@ hsl_Result hsl_set_scripts_directory(const char* directory) {
 }
 
 hsl_Result hsl_set_lock_function(hsl_LockFunction function) {
-	SetScriptManagerLockFunction(function);
+	SetScriptManagerLockFunction((LockFunction)function);
 
 	return HSL_OK;
 }
 
 hsl_Result hsl_set_unlock_function(hsl_UnlockFunction function) {
-	SetScriptManagerUnlockFunction(function);
+	SetScriptManagerUnlockFunction((UnlockFunction)function);
 
 	return HSL_OK;
 }

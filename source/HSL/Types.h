@@ -10,6 +10,10 @@
 namespace hsl {
 
 class VMThread;
+class ScriptManager;
+
+typedef int (*LockFunction)(ScriptManager* manager);
+typedef int (*UnlockFunction)(ScriptManager* manager);
 
 #define FRAMES_MAX 64
 #define STACK_SIZE_MAX (FRAMES_MAX * 256)
@@ -285,8 +289,6 @@ static inline VMValue GET_LOCATION_OBJECT(VMValue location) {
 	object.as.Value = location.as.Value;
 	return object;
 }
-
-class ScriptManager;
 
 typedef VMValue (*NativeFn)(int, VMValue*, VMThread*);
 typedef int (*APINativeFn)(int, VMValue*, VMThread*, VMValue*);

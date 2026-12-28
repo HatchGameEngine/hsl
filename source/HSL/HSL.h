@@ -1,7 +1,7 @@
 #ifndef HSL_HSL_H
 #define HSL_HSL_H
 
-#include <HSL/API.h>
+#include <HSL/Types.h>
 
 #include <string>
 
@@ -10,14 +10,8 @@ namespace hsl {
 void Init();
 void Dispose();
 
-void SetScriptManagerLockFunction(hsl_LockFunction function);
-void SetScriptManagerUnlockFunction(hsl_UnlockFunction function);
-
-#ifdef HSL_LIBRARY
-class ScriptManager;
-
-hsl_ErrorResponse HandleVMRuntimeError(ScriptManager* manager, hsl_Result error, std::string text);
-#endif
+void SetScriptManagerLockFunction(LockFunction function);
+void SetScriptManagerUnlockFunction(UnlockFunction function);
 
 void SetShowGarbageCollectionOutput(bool showGarbageCollectionOutput);
 bool ShouldShowGarbageCollectionOutput();
