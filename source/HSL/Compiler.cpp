@@ -5249,6 +5249,8 @@ void Compiler::DeleteFunctions() {
 	for (size_t c = 0; c < Compiler::Functions.size(); c++) {
 		ObjFunction* func = Compiler::Functions[c];
 		func->Chunk.Free();
+		MEMORY_FREE(func->Name);
+		func->Name = nullptr;
 	}
 }
 void Compiler::Finish() {
