@@ -261,7 +261,7 @@ enum hsl_Result hsl_copy_object(struct hsl_Object* object, struct hsl_Value* des
 enum hsl_Result hsl_copy_null(struct hsl_Value* dest);
 
 // Gets the type of an argument.
-hsl_ValueType hsl_get_arg_type(struct hsl_Value* args, size_t index);
+enum hsl_ValueType hsl_get_arg_type(struct hsl_Value* args, size_t index);
 // Gets an integer from a list of arguments.
 int hsl_get_integer_arg(struct hsl_Value* args, size_t index);
 // Gets a decimal from a list of arguments.
