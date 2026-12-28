@@ -354,6 +354,7 @@ VMValue StringImpl::VM_ToUpperCase(int argCount, VMValue* args, VMThread* thread
 			}
 		}
 		obj = OBJECT_VAL(thread->Manager->CopyString(copy));
+		MEMORY_FREE(copy);
 		thread->Manager->Unlock();
 	}
 	return obj;
@@ -381,6 +382,7 @@ VMValue StringImpl::VM_ToLowerCase(int argCount, VMValue* args, VMThread* thread
 			}
 		}
 		obj = OBJECT_VAL(thread->Manager->CopyString(copy));
+		MEMORY_FREE(copy);
 		thread->Manager->Unlock();
 	}
 	return obj;
