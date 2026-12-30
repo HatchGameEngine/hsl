@@ -27,11 +27,8 @@ public:
 	Sint32 ReadInt32BE();
 	Sint64 ReadInt64();
 	float ReadFloat();
-	char* ReadLine();
 	char* ReadString();
 	void SkipString();
-	Uint16* ReadUnicodeString();
-	char* ReadHeaderedString();
 	virtual size_t WriteBytes(void* data, size_t n);
 	void WriteByte(Uint8 data);
 	void WriteUInt16(Uint16 data);
@@ -46,9 +43,6 @@ public:
 	void WriteInt64(Sint64 data);
 	void WriteFloat(float data);
 	void WriteString(const char* string);
-	void WriteHeaderedString(const char* string);
-	size_t CopyTo(Stream* dest);
-	size_t CopyTo(Stream* dest, size_t n);
 	virtual ~Stream();
 };
 

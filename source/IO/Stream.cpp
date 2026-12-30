@@ -81,25 +81,6 @@ float Stream::ReadFloat() {
 	READ_TYPE_MACRO(float);
 	return FROM_LE32F(data);
 }
-char* Stream::ReadLine() {
-	Uint8 byte = 0;
-	size_t start = Position();
-	while ((byte = ReadByte()) != '\n' && byte)
-		;
-
-	size_t size = Position() - start;
-
-	char* data = (char*)MEMORY_ALLOC(size + 1);
-
-	if (size > 0) {
-		Skip(-size);
-		ReadBytes(data, size);
-	}
-
-	data[size] = 0;
-
-	return data;
-}
 char* Stream::ReadString() {
 	size_t start = Position();
 	while (ReadByte())
@@ -121,36 +102,6 @@ char* Stream::ReadString() {
 void Stream::SkipString() {
 	while (ReadByte())
 		;
-}
-Uint16* Stream::ReadUnicodeString() {
-	size_t start = Position();
-	while (ReadUInt16())
-		;
-
-	Uint16* data;
-
-	size_t size = Position() - start;
-	if (size == 0) {
-		data = (Uint16*)MEMORY_CALLOC(1, sizeof(Uint16));
-	}
-	else {
-		data = (Uint16*)MEMORY_ALLOC(size);
-		Skip(-size);
-		ReadBytes(data, size);
-	}
-
-	return data;
-}
-char* Stream::ReadHeaderedString() {
-	Uint8 size = ReadByte();
-
-	char* data = (char*)MEMORY_ALLOC(size + 1);
-	if (size > 0) {
-		ReadBytes(data, size);
-	}
-	data[size] = 0;
-
-	return data;
 }
 
 size_t Stream::WriteBytes(void* data, size_t n) {
@@ -204,27 +155,6 @@ void Stream::WriteFloat(float data) {
 void Stream::WriteString(const char* string) {
 	size_t size = strlen(string) + 1;
 	WriteBytes((void*)string, size);
-}
-void Stream::WriteHeaderedString(const char* string) {
-	size_t size = strlen(string) + 1;
-	WriteByte((Uint8)size);
-	WriteBytes((void*)string, size);
-}
-
-size_t Stream::CopyTo(Stream* dest, size_t n) {
-	void* memory = MEMORY_ALLOC(n);
-
-	ReadBytes(memory, n);
-	size_t written = dest->WriteBytes(memory, n);
-
-	MEMORY_FREE(memory);
-
-	return written;
-}
-size_t Stream::CopyTo(Stream* dest) {
-	size_t length = Length() - Position();
-
-	return CopyTo(dest, length);
 }
 
 Stream::~Stream() {}
