@@ -115,7 +115,6 @@ void StreamImpl::Dispose(Obj* object) {
 /***
  * \method Close
  * \desc Closes a stream.
- * \param stream (stream): The stream to close.
  * \ns Stream
  */
 VMValue StreamImpl::VM_Close(int argCount, VMValue* args, VMThread* thread) {
@@ -131,7 +130,6 @@ VMValue StreamImpl::VM_Close(int argCount, VMValue* args, VMThread* thread) {
 /***
  * \method Seek
  * \desc Seeks a stream, relative to the start of the stream.
- * \param stream (stream): The stream to seek.
  * \param offset (integer): Offset to seek to.
  * \ns Stream
  */
@@ -148,7 +146,6 @@ VMValue StreamImpl::VM_Seek(int argCount, VMValue* args, VMThread* thread) {
 /***
  * \method SeekEnd
  * \desc Seeks a stream, relative to the end.
- * \param stream (stream): The stream to seek.
  * \param offset (integer): Offset to seek to.
  * \ns Stream
  */
@@ -165,7 +162,6 @@ VMValue StreamImpl::VM_SeekEnd(int argCount, VMValue* args, VMThread* thread) {
 /***
  * \method Skip
  * \desc Seeks a stream, relative to the current position.
- * \param stream (stream): The stream to skip.
  * \param offset (integer): How many bytes to skip.
  * \ns Stream
  */
@@ -182,7 +178,6 @@ VMValue StreamImpl::VM_Skip(int argCount, VMValue* args, VMThread* thread) {
 /***
  * \method Position
  * \desc Returns the current position of the stream.
- * \param stream (stream): The stream.
  * \return integer The current position of the stream.
  * \ns Stream
  */
@@ -197,7 +192,6 @@ VMValue StreamImpl::VM_Position(int argCount, VMValue* args, VMThread* thread) {
 /***
  * \method Length
  * \desc Returns the length of the stream.
- * \param stream (stream): The stream.
  * \return integer The length of the stream.
  * \ns Stream
  */
@@ -212,7 +206,6 @@ VMValue StreamImpl::VM_Length(int argCount, VMValue* args, VMThread* thread) {
 /***
  * \method ReadByte
  * \desc Reads an unsigned 8-bit number from the stream.
- * \param stream (stream): The stream.
  * \return integer Returns an unsigned 8-bit number as an integer value.
  * \ns Stream
  */
@@ -226,7 +219,6 @@ VMValue StreamImpl::VM_ReadByte(int argCount, VMValue* args, VMThread* thread) {
 /***
  * \method ReadUInt16
  * \desc Reads an unsigned 16-bit number from the stream.
- * \param stream (stream): The stream.
  * \return integer Returns an unsigned 16-bit number as an integer value.
  * \ns Stream
  */
@@ -240,7 +232,6 @@ VMValue StreamImpl::VM_ReadUInt16(int argCount, VMValue* args, VMThread* thread)
 /***
  * \method ReadUInt16BE
  * \desc Reads an unsigned big-endian 16-bit number from the stream.
- * \param stream (stream): The stream.
  * \return integer Returns an unsigned big-endian 16-bit number as an integer value.
  * \ns Stream
  */
@@ -254,7 +245,6 @@ VMValue StreamImpl::VM_ReadUInt16BE(int argCount, VMValue* args, VMThread* threa
 /***
  * \method ReadUInt32
  * \desc Reads an unsigned 32-bit number from the stream.
- * \param stream (stream): The stream.
  * \return integer Returns an unsigned 32-bit number as an integer value.
  * \ns Stream
  */
@@ -268,7 +258,6 @@ VMValue StreamImpl::VM_ReadUInt32(int argCount, VMValue* args, VMThread* thread)
 /***
  * \method ReadUInt32BE
  * \desc Reads an unsigned big-endian 32-bit number from the stream.
- * \param stream (stream): The stream.
  * \return integer Returns an unsigned big-endian 32-bit number as an integer value.
  * \ns Stream
  */
@@ -282,7 +271,6 @@ VMValue StreamImpl::VM_ReadUInt32BE(int argCount, VMValue* args, VMThread* threa
 /***
  * \method ReadUInt64
  * \desc Reads an unsigned 64-bit number from the stream.
- * \param stream (stream): The stream.
  * \return integer Returns an unsigned 64-bit number as an integer value.
  * \ns Stream
  */
@@ -296,7 +284,6 @@ VMValue StreamImpl::VM_ReadUInt64(int argCount, VMValue* args, VMThread* thread)
 /***
  * \method ReadInt16
  * \desc Reads a signed 16-bit number from the stream.
- * \param stream (stream): The stream.
  * \return integer Returns a signed 16-bit number as an integer value.
  * \ns Stream
  */
@@ -310,7 +297,6 @@ VMValue StreamImpl::VM_ReadInt16(int argCount, VMValue* args, VMThread* thread) 
 /***
  * \method ReadInt16BE
  * \desc Reads a signed big-endian 16-bit number from the stream.
- * \param stream (stream): The stream.
  * \return integer Returns a signed big-endian 16-bit number as an integer value.
  * \ns Stream
  */
@@ -324,7 +310,6 @@ VMValue StreamImpl::VM_ReadInt16BE(int argCount, VMValue* args, VMThread* thread
 /***
  * \method ReadInt32
  * \desc Reads a signed 32-bit number from the stream.
- * \param stream (stream): The stream.
  * \return integer Returns a signed 32-bit number as an integer value.
  * \ns Stream
  */
@@ -338,7 +323,6 @@ VMValue StreamImpl::VM_ReadInt32(int argCount, VMValue* args, VMThread* thread) 
 /***
  * \method ReadInt32BE
  * \desc Reads a signed big-endian 32-bit number from the stream.
- * \param stream (stream): The stream.
  * \return integer Returns a signed big-endian 32-bit number as an integer value.
  * \ns Stream
  */
@@ -351,7 +335,6 @@ VMValue StreamImpl::VM_ReadInt32BE(int argCount, VMValue* args, VMThread* thread
 /***
  * \method ReadInt64
  * \desc Reads a signed 64-bit number from the stream.
- * \param stream (stream): The stream.
  * \return integer Returns a signed 64-bit Integer value.
  * \ns Stream
  */
@@ -365,7 +348,6 @@ VMValue StreamImpl::VM_ReadInt64(int argCount, VMValue* args, VMThread* thread) 
 /***
  * \method ReadFloat
  * \desc Reads a floating point number from the stream.
- * \param stream (stream): The stream.
  * \return decimal Returns a decimal value.
  * \ns Stream
  */
@@ -379,7 +361,6 @@ VMValue StreamImpl::VM_ReadFloat(int argCount, VMValue* args, VMThread* thread) 
 /***
  * \method ReadString
  * \desc Reads a null-terminated string from the stream.
- * \param stream (stream): The stream.
  * \return string Returns a string value.
  * \ns Stream
  */
@@ -413,8 +394,7 @@ VMValue StreamImpl::VM_ReadString(int argCount, VMValue* args, VMThread* thread)
 }
 /***
  * \method ReadLine
- * \desc Reads a line from the stream.
- * \param stream (stream): The stream.
+ * \desc Reads a line feed (`\n`) terminated string from the stream.
  * \return string Returns a string value.
  * \ns Stream
  */
@@ -449,7 +429,6 @@ VMValue StreamImpl::VM_ReadLine(int argCount, VMValue* args, VMThread* thread) {
 /***
  * \method WriteByte
  * \desc Writes an unsigned 8-bit number to the stream.
- * \param stream (stream): The stream.
  * \param value (integer): The value to write.
  * \ns Stream
  */
@@ -464,7 +443,6 @@ VMValue StreamImpl::VM_WriteByte(int argCount, VMValue* args, VMThread* thread) 
 /***
  * \method WriteUInt16
  * \desc Writes an unsigned 16-bit number to the stream.
- * \param stream (stream): The stream.
  * \param value (integer): The value to write.
  * \ns Stream
  */
@@ -479,7 +457,6 @@ VMValue StreamImpl::VM_WriteUInt16(int argCount, VMValue* args, VMThread* thread
 /***
  * \method WriteUInt16BE
  * \desc Writes an unsigned big-endian 16-bit number to the stream.
- * \param stream (stream): The stream.
  * \param value (integer): The value to write.
  * \ns Stream
  */
@@ -494,7 +471,6 @@ VMValue StreamImpl::VM_WriteUInt16BE(int argCount, VMValue* args, VMThread* thre
 /***
  * \method WriteUInt32
  * \desc Writes an unsigned 32-bit number to the stream.
- * \param stream (stream): The stream.
  * \param value (integer): The value to write.
  * \ns Stream
  */
@@ -509,7 +485,6 @@ VMValue StreamImpl::VM_WriteUInt32(int argCount, VMValue* args, VMThread* thread
 /***
  * \method WriteUInt32BE
  * \desc Writes an unsigned big-endian 32-bit number to the stream.
- * \param stream (stream): The stream.
  * \param value (integer): The value to write.
  * \ns Stream
  */
@@ -524,7 +499,6 @@ VMValue StreamImpl::VM_WriteUInt32BE(int argCount, VMValue* args, VMThread* thre
 /***
  * \method WriteUInt64
  * \desc Writes an unsigned 64-bit number to the stream.
- * \param stream (stream): The stream.
  * \param value (integer): The value to write.
  * \ns Stream
  */
@@ -539,7 +513,6 @@ VMValue StreamImpl::VM_WriteUInt64(int argCount, VMValue* args, VMThread* thread
 /***
  * \method WriteInt16
  * \desc Writes a signed 16-bit number to the stream.
- * \param stream (stream): The stream.
  * \param value (integer): The value to write.
  * \ns Stream
  */
@@ -554,7 +527,6 @@ VMValue StreamImpl::VM_WriteInt16(int argCount, VMValue* args, VMThread* thread)
 /***
  * \method WriteInt16BE
  * \desc Writes a signed big-endian 16-bit number to the stream.
- * \param stream (stream): The stream.
  * \param value (integer): The value to write.
  * \ns Stream
  */
@@ -569,7 +541,6 @@ VMValue StreamImpl::VM_WriteInt16BE(int argCount, VMValue* args, VMThread* threa
 /***
  * \method WriteInt32
  * \desc Writes a signed 32-bit number to the stream.
- * \param stream (stream): The stream.
  * \param value (integer): The value to write.
  * \ns Stream
  */
@@ -584,7 +555,6 @@ VMValue StreamImpl::VM_WriteInt32(int argCount, VMValue* args, VMThread* thread)
 /***
  * \method WriteInt32BE
  * \desc Writes a signed big-endian 32-bit number to the stream.
- * \param stream (stream): The stream.
  * \param value (integer): The value to write.
  * \ns Stream
  */
@@ -599,7 +569,6 @@ VMValue StreamImpl::VM_WriteInt32BE(int argCount, VMValue* args, VMThread* threa
 /***
  * \method WriteInt64
  * \desc Writes a signed 64-bit number to the stream.
- * \param stream (stream): The stream.
  * \param value (integer): The value to write.
  * \ns Stream
  */
@@ -614,7 +583,6 @@ VMValue StreamImpl::VM_WriteInt64(int argCount, VMValue* args, VMThread* thread)
 /***
  * \method WriteFloat
  * \desc Writes a floating point number to the stream.
- * \param stream (stream): The stream.
  * \param value (decimal): The value to write.
  * \ns Stream
  */
@@ -629,7 +597,6 @@ VMValue StreamImpl::VM_WriteFloat(int argCount, VMValue* args, VMThread* thread)
 /***
  * \method WriteString
  * \desc Writes a null-terminated string to the stream.
- * \param stream (stream): The stream.
  * \param string (string): The string to write.
  * \ns Stream
  */
