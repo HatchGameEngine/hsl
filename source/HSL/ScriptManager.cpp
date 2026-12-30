@@ -793,6 +793,11 @@ bool ScriptManager::ClassExists(const char* className) {
 
 	return true;
 }
+bool ScriptManager::ClassExists(Uint32 hash) {
+	// This exists just for OP_INHERIT.
+	// Hatch overrides this to check in the Class Map if the class exists.
+	return true;
+}
 bool ScriptManager::IsClassLoaded(const char* className) {
 	return ScriptManager::Classes->Exists(className);
 }

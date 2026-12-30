@@ -197,6 +197,7 @@ public:
 	VMValue FindFunction(const char* functionName);
 	virtual bool ScriptExists(const char* name);
 	virtual bool ClassExists(const char* className);
+	virtual bool ClassExists(Uint32 hash);
 	bool IsClassLoaded(const char* className);
 	bool IsStandardLibraryClass(const char* className);
 	virtual bool LoadScript(VMThread* thread, const char* filename);
