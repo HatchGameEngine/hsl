@@ -1,7 +1,7 @@
 #ifndef HSL_STANDARDLIBRARY_NUMBER_H
 #define HSL_STANDARDLIBRARY_NUMBER_H
 
-#ifdef HSL_VM
+#if defined(HSL_VM) && defined(HSL_STDLIB_NUMBER)
 #include <HSL/Types.h>
 #include <HSL/VMThread.h>
 

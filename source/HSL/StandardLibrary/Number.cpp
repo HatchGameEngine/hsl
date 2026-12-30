@@ -2,7 +2,7 @@
 #include <HSL/StandardLibrary/Number.h>
 #include <HSL/VMThread.h>
 
-#ifdef HSL_VM
+#if defined(HSL_VM) && defined(HSL_STDLIB_NUMBER)
 namespace hsl {
 namespace stdlib {
 /***
@@ -18,7 +18,7 @@ VMValue Number_ToString(int argCount, VMValue* args, VMThread* thread) {
 
 	int base = 10;
 	if (argCount == 2) {
-		base = thread->GetInteger(args, 1);
+		base = VM_GET_ARG(1, GetInteger);
 	}
 
 	switch (args[0].Type) {
@@ -71,7 +71,7 @@ VMValue Number_ToString(int argCount, VMValue* args, VMThread* thread) {
  */
 VMValue Number_AsInteger(int argCount, VMValue* args, VMThread* thread) {
 	VM_CHECK_ARGCOUNT(1);
-	return INTEGER_VAL((int)thread->GetDecimal(args, 0));
+	return INTEGER_VAL((int)VM_GET_ARG(0, GetDecimal));
 }
 /***
  * Number.AsDecimal
@@ -82,7 +82,7 @@ VMValue Number_AsInteger(int argCount, VMValue* args, VMThread* thread) {
  */
 VMValue Number_AsDecimal(int argCount, VMValue* args, VMThread* thread) {
 	VM_CHECK_ARGCOUNT(1);
-	return DECIMAL_VAL(thread->GetDecimal(args, 0));
+	return DECIMAL_VAL(VM_GET_ARG(0, GetDecimal));
 }
 }
 }

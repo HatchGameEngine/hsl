@@ -4,7 +4,7 @@
 #include <IO/FileStream.h>
 #include <Utilities/Memory.h>
 
-#ifdef HSL_VM
+#if defined(HSL_VM) && defined(HSL_STDLIB_FILE)
 namespace hsl {
 namespace stdlib {
 /***
@@ -16,7 +16,7 @@ namespace stdlib {
  */
 VMValue File_Exists(int argCount, VMValue* args, VMThread* thread) {
 	VM_CHECK_ARGCOUNT(1);
-	char* filePath = thread->GetString(args, 0);
+	char* filePath = VM_GET_ARG(0, GetString);
 
 	bool exists = false;
 	FILE* file = fopen(filePath, "rb");
@@ -36,7 +36,7 @@ VMValue File_Exists(int argCount, VMValue* args, VMThread* thread) {
  */
 VMValue File_ReadAllText(int argCount, VMValue* args, VMThread* thread) {
 	VM_CHECK_ARGCOUNT(1);
-	char* filePath = thread->GetString(args, 0);
+	char* filePath = VM_GET_ARG(0, GetString);
 
 	Stream* stream = FileStream::New(filePath, "rb");
 	if (!stream) {
@@ -71,8 +71,8 @@ VMValue File_ReadAllText(int argCount, VMValue* args, VMThread* thread) {
 VMValue File_WriteAllText(int argCount, VMValue* args, VMThread* thread) {
 	VM_CHECK_ARGCOUNT(2);
 
-	char* filePath = thread->GetString(args, 0);
-	ObjString* text = AS_STRING(args[1]);
+	char* filePath = VM_GET_ARG(0, GetString);
+	ObjString* text = VM_GET_ARG(1, GetVMString);
 
 	if (thread->Manager->Lock()) {
 		Stream* stream = FileStream::New(filePath, "wb");
