@@ -29,6 +29,7 @@ option(USING_HSL_COMPILER "Build with HSL compiler" ON)
 option(USING_HSL_STANDARD_LIBRARY "Build with HSL standard library" ON)
 option(USING_FILE_CLASS "Build with the File class" ON)
 option(USING_NUMBER_CLASS "Build with the Number class" ON)
+option(USING_SERIALIZER_CLASS "Build with the Serializer class" ON)
 option(ENABLE_USING_VM_FUNCPTRS "Enable function-pointer based VM" ON)
 
 if(${CMAKE_BUILD_TYPE} MATCHES "Debug")
@@ -56,8 +57,10 @@ set(HSL_MAIN_SOURCES
   source/HSL/ScriptHash.cpp
   source/HSL/ScriptManager.cpp
   source/HSL/ScriptREPL.cpp
+  source/HSL/Serializer.cpp
   source/HSL/StandardLibrary/File.cpp
   source/HSL/StandardLibrary/Number.cpp
+  source/HSL/StandardLibrary/Serializer.cpp
   source/HSL/StandardLibrary/StandardLibrary.cpp
   source/HSL/TypeImpl/ArrayImpl.cpp
   source/HSL/TypeImpl/FunctionImpl.cpp
@@ -131,7 +134,7 @@ if(BUILD_LIBHSL)
   # These change the layout of the classes, so programs that link to the library need them too
   target_compile_definitions(libhsl
     PUBLIC -DHSL_LIBRARY
-    PRIVATE -DNO_SCRIPT_COMPILING -DTARGET_NAME=\"libhsl\"
+    PRIVATE -DTARGET_NAME=\"libhsl\"
   )
   if(DEFINED GIT_COMMIT_HASH)
     target_compile_definitions(libhsl PRIVATE "-DGIT_COMMIT_HASH=\"${GIT_COMMIT_HASH}\"")
@@ -161,6 +164,9 @@ if(BUILD_LIBHSL)
   if(USING_NUMBER_CLASS)
     target_compile_definitions(libhsl PUBLIC -DHSL_STDLIB_NUMBER)
   endif()
+  if(USING_SERIALIZER_CLASS)
+    target_compile_definitions(libhsl PUBLIC -DHSL_STDLIB_SERIALIZER)
+  endif()
   if(USING_HSL_VM AND ENABLE_VM_DEBUGGING)
     target_compile_definitions(libhsl PUBLIC -DVM_DEBUG)
     if(ENABLE_USING_LINENOISE)
@@ -186,7 +192,7 @@ if(BUILD_HSL_PROGRAM)
   option(ENABLE_REPL "Enable REPL" ON)
   option(ENABLE_LOG_FILE "Enable logging output to a file" ON)
 
-  target_compile_definitions(hsl PRIVATE -DNO_SCRIPT_COMPILING -DTARGET_NAME=\"hsl\")
+  target_compile_definitions(hsl PRIVATE -DTARGET_NAME=\"hsl\")
   if(DEFINED GIT_COMMIT_HASH)
     target_compile_definitions(hsl PRIVATE "-DGIT_COMMIT_HASH=\"${GIT_COMMIT_HASH}\"")
   endif()
@@ -218,6 +224,9 @@ if(BUILD_HSL_PROGRAM)
   if(USING_NUMBER_CLASS)
     target_compile_definitions(hsl PRIVATE -DHSL_STDLIB_NUMBER)
   endif()
+  if(USING_SERIALIZER_CLASS)
+    target_compile_definitions(hsl PRIVATE -DHSL_STDLIB_SERIALIZER)
+  endif()
   if(USING_HSL_VM AND ENABLE_VM_DEBUGGING)
     target_compile_definitions(hsl PRIVATE -DVM_DEBUG)
   endif()
@@ -243,7 +252,7 @@ endif()
 if(BUILD_HSLC_PROGRAM)
   add_executable(hslc ${HSL_MAIN_SOURCES} ${HSL_COMPILER_SOURCES} source/Main.cpp source/EntryPoint.cpp)
 
-  target_compile_definitions(hslc PRIVATE -DHSL_COMPILER -DNO_SCRIPT_COMPILING -DTARGET_NAME=\"hslc\")
+  target_compile_definitions(hslc PRIVATE -DHSL_COMPILER -DTARGET_NAME=\"hslc\")
   if(DEFINED GIT_COMMIT_HASH)
     target_compile_definitions(hslc PRIVATE "-DGIT_COMMIT_HASH=\"${GIT_COMMIT_HASH}\"")
   endif()
@@ -264,7 +273,7 @@ if(BUILD_LIBHSLC)
   set_target_properties(libhslc PROPERTIES OUTPUT_NAME hslc)
 
   target_compile_definitions(libhslc
-    PUBLIC -DHSL_COMPILER -DNO_SCRIPT_COMPILING
+    PUBLIC -DHSL_COMPILER
     PRIVATE -DTARGET_NAME=\"libhslc\"
   )
   target_include_directories(libhslc PUBLIC

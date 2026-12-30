@@ -1,5 +1,6 @@
 #include <HSL/StandardLibrary/File.h>
 #include <HSL/StandardLibrary/Number.h>
+#include <HSL/StandardLibrary/Serializer.h>
 #include <HSL/StandardLibrary/StandardLibrary.h>
 #include <HSL/Types.h>
 
@@ -38,6 +39,26 @@ void StandardLibrary::Link(ScriptManager* manager) {
 	DEF_FUNCTION(Number, ToString);
 	DEF_FUNCTION(Number, AsInteger);
 	DEF_FUNCTION(Number, AsDecimal);
+	// #endregion
+#endif
+
+#ifdef HSL_STDLIB_SERIALIZER
+	// #region Serializer
+	/***
+	* \class Serializer
+	* \desc Functions for serializing values.<br/>\
+<br/>Supported types:<ul>\
+<li>integer</li>\
+<li>decimal</li>\
+<li>null</li>\
+<li>string</li>\
+<li>array</li>\
+<li>map</li>\
+</ul>
+    */
+	INIT_CLASS(Serializer);
+	DEF_FUNCTION(Serializer, WriteToStream);
+	DEF_FUNCTION(Serializer, ReadFromStream);
 	// #endregion
 #endif
 #endif
