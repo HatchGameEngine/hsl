@@ -92,7 +92,9 @@ hsl_Result hsl_compile(hsl_Compiler* compiler, const char* code, char** out_byte
 
 	bool didCompile = false;
 	try {
-		didCompile = compilerPtr->Compile(input_filename, code, (Uint8**)out_bytecode, out_size);
+		compilerPtr->Compile(input_filename, code, (Uint8**)out_bytecode, out_size);
+
+		didCompile = true;
 	} catch (const CompilerErrorException& error) {
 		compilerPtr->ShowWarnings();
 

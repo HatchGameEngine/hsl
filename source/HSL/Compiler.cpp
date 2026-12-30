@@ -5100,7 +5100,7 @@ BytecodeContainer Compiler::WriteBytecode(const char* filename) {
 	container.Size = stream->Length();
 	return container;
 }
-bool Compiler::Compile(const char* filename, const char* source, Uint8** output, size_t* outputLength) {
+void Compiler::Compile(const char* filename, const char* source, Uint8** output, size_t* outputLength) {
 	scanner.Line = 1;
 	scanner.Start = (char*)source;
 	scanner.Current = (char*)source;
@@ -5230,8 +5230,6 @@ bool Compiler::Compile(const char* filename, const char* source, Uint8** output,
 
 	Cleanup();
 	DeleteFunctions();
-
-	return true;
 }
 void Compiler::Cleanup() {
 	if (UnusedVariables) {

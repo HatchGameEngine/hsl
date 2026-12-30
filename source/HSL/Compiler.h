@@ -342,7 +342,7 @@ public:
 	void Initialize(char* name);
 	void Initialize();
 	void SetupLocals();
-	bool Compile(const char* filename, const char* source, Uint8** output, size_t* outputLength);
+	void Compile(const char* filename, const char* source, Uint8** output, size_t* outputLength);
 	void ShowWarnings();
 	void Cleanup();
 	static void DeleteFunctions();

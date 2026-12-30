@@ -885,29 +885,24 @@ ObjModule* ScriptManager::CompileAndLoad(VMThread* thread, const char* code, con
 	return module;
 }
 ObjModule* ScriptManager::CompileAndLoad(VMThread* thread, Compiler* compiler, const char* code, const char* filename) {
-	bool didCompile = false;
 	Uint8* outputCode = nullptr;
 	size_t outputCodeLength = 0;
 
 	try {
-		didCompile = compiler->Compile(filename, code, &outputCode, &outputCodeLength);
+		compiler->Compile(filename, code, &outputCode, &outputCodeLength);
 	} catch (const CompilerErrorException& error) {
 		compiler->ShowWarnings();
 
 		throw error;
 	}
 
-	ObjModule* module = nullptr;
-
-	if (didCompile) {
-		module = LoadBytecode(outputCode, outputCodeLength, filename);
+	ObjModule* module = LoadBytecode(outputCode, outputCodeLength, filename);
 
 #ifdef VM_DEBUG
-		if (module && BreakpointsEnabled) {
-			AddModuleBreakpoints(thread, module);
-		}
-#endif
+	if (module && BreakpointsEnabled) {
+		AddModuleBreakpoints(thread, module);
 	}
+#endif
 
 	MEMORY_FREE(outputCode);
 

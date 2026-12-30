@@ -281,7 +281,9 @@ bool CompilerMain(const char* inputFilename, const char* outputFilename) {
 	Uint8* outputCode = nullptr;
 	size_t outputCodeLength = 0;
 	try {
-		didCompile = compiler->Compile(SourceFilename, code, &outputCode, &outputCodeLength);
+		compiler->Compile(SourceFilename, code, &outputCode, &outputCodeLength);
+
+		didCompile = true;
 	} catch (const CompilerErrorException& error) {
 		compiler->ShowWarnings();
 
