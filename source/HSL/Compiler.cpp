@@ -5092,12 +5092,13 @@ BytecodeContainer Compiler::WriteBytecode(const char* filename) {
 		TokenMap->Clear();
 	}
 
-	stream->owns_memory = false;
-	stream->Close();
-
 	BytecodeContainer container;
 	container.Data = stream->pointer_start;
 	container.Size = stream->Length();
+
+	stream->owns_memory = false;
+	stream->Close();
+
 	return container;
 }
 void Compiler::Compile(const char* filename, const char* source, Uint8** output, size_t* outputLength) {
