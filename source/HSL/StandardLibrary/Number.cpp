@@ -14,7 +14,7 @@ namespace stdlib {
  * \ns Number
  */
 VMValue Number_ToString(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckAtLeastArgCount(argCount, 1);
+	VM_CHECK_AT_LEAST_ARGCOUNT(1);
 
 	int base = 10;
 	if (argCount == 2) {
@@ -70,7 +70,7 @@ VMValue Number_ToString(int argCount, VMValue* args, VMThread* thread) {
  * \ns Number
  */
 VMValue Number_AsInteger(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 1);
+	VM_CHECK_ARGCOUNT(1);
 	return INTEGER_VAL((int)thread->GetDecimal(args, 0));
 }
 /***
@@ -81,7 +81,7 @@ VMValue Number_AsInteger(int argCount, VMValue* args, VMThread* thread) {
  * \ns Number
  */
 VMValue Number_AsDecimal(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 1);
+	VM_CHECK_ARGCOUNT(1);
 	return DECIMAL_VAL(thread->GetDecimal(args, 0));
 }
 }

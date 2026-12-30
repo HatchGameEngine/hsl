@@ -62,7 +62,7 @@ Obj* ArrayImpl::Constructor(VMThread* thread) {
 VMValue ArrayImpl::VM_Initializer(int argCount, VMValue* args, VMThread* thread) {
 	ObjArray* array = AS_ARRAY(args[0]);
 
-	thread->CheckAtLeastArgCount(argCount, 1);
+	VM_CHECK_AT_LEAST_ARGCOUNT(1);
 
 	int length = 0;
 	VMValue initialValue = NULL_VAL;
@@ -100,7 +100,7 @@ void ArrayImpl::Dispose(Obj* object) {
  * \ns Array
  */
 VMValue ArrayImpl::VM_Create(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckAtLeastArgCount(argCount, 1);
+	VM_CHECK_AT_LEAST_ARGCOUNT(1);
 
 	if (thread->Manager->Lock()) {
 		ObjArray* array = thread->Manager->NewArray();
@@ -126,7 +126,7 @@ VMValue ArrayImpl::VM_Create(int argCount, VMValue* args, VMThread* thread) {
  * \ns Array
  */
 VMValue ArrayImpl::VM_Length(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 1);
+	VM_CHECK_ARGCOUNT(1);
 
 	if (thread->Manager->Lock()) {
 		ObjArray* array = thread->GetArray(args, 0);
@@ -143,7 +143,7 @@ VMValue ArrayImpl::VM_Length(int argCount, VMValue* args, VMThread* thread) {
  * \ns Array
  */
 VMValue ArrayImpl::VM_Push(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 2);
+	VM_CHECK_ARGCOUNT(2);
 
 	if (thread->Manager->Lock()) {
 		ObjArray* array = thread->GetArray(args, 0);
@@ -159,7 +159,7 @@ VMValue ArrayImpl::VM_Push(int argCount, VMValue* args, VMThread* thread) {
  * \ns Array
  */
 VMValue ArrayImpl::VM_Pop(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 1);
+	VM_CHECK_ARGCOUNT(1);
 
 	if (thread->Manager->Lock()) {
 		ObjArray* array = thread->GetArray(args, 0);
@@ -183,7 +183,7 @@ VMValue ArrayImpl::VM_Pop(int argCount, VMValue* args, VMThread* thread) {
  * \ns Array
  */
 VMValue ArrayImpl::VM_Insert(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 3);
+	VM_CHECK_ARGCOUNT(3);
 
 	if (thread->Manager->Lock()) {
 		ObjArray* array = thread->GetArray(args, 0);
@@ -207,7 +207,7 @@ VMValue ArrayImpl::VM_Insert(int argCount, VMValue* args, VMThread* thread) {
  * \ns Array
  */
 VMValue ArrayImpl::VM_Erase(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 2);
+	VM_CHECK_ARGCOUNT(2);
 
 	if (thread->Manager->Lock()) {
 		ObjArray* array = thread->GetArray(args, 0);
@@ -230,7 +230,7 @@ VMValue ArrayImpl::VM_Erase(int argCount, VMValue* args, VMThread* thread) {
  * \ns Array
  */
 VMValue ArrayImpl::VM_Clear(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 1);
+	VM_CHECK_ARGCOUNT(1);
 
 	if (thread->Manager->Lock()) {
 		ObjArray* array = thread->GetArray(args, 0);
@@ -246,7 +246,7 @@ VMValue ArrayImpl::VM_Clear(int argCount, VMValue* args, VMThread* thread) {
  * \ns Array
  */
 VMValue ArrayImpl::VM_Shift(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 2);
+	VM_CHECK_ARGCOUNT(2);
 	if (thread->Manager->Lock()) {
 		ObjArray* array = thread->GetArray(args, 0);
 		int toright = thread->GetInteger(args, 1);
@@ -278,7 +278,7 @@ VMValue ArrayImpl::VM_Shift(int argCount, VMValue* args, VMThread* thread) {
  * \ns Array
  */
 VMValue ArrayImpl::VM_SetAll(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 4);
+	VM_CHECK_ARGCOUNT(4);
 	if (thread->Manager->Lock()) {
 		ObjArray* array = thread->GetArray(args, 0);
 		int startIndexArg = thread->GetInteger(args, 1);
@@ -326,7 +326,7 @@ VMValue ArrayImpl::VM_SetAll(int argCount, VMValue* args, VMThread* thread) {
  * \ns Array
  */
 VMValue ArrayImpl::VM_Reverse(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckAtLeastArgCount(argCount, 1);
+	VM_CHECK_AT_LEAST_ARGCOUNT(1);
 	if (thread->Manager->Lock()) {
 		ObjArray* array = thread->GetArray(args, 0);
 		int startIndex = GET_ARG_OPT(1, GetInteger, 0);
@@ -357,7 +357,7 @@ VMValue ArrayImpl::VM_Reverse(int argCount, VMValue* args, VMThread* thread) {
  * \ns Array
  */
 VMValue ArrayImpl::VM_Sort(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckAtLeastArgCount(argCount, 1);
+	VM_CHECK_AT_LEAST_ARGCOUNT(1);
 	if (thread->Manager->Lock()) {
 		ObjArray* array = thread->GetArray(args, 0);
 		ObjFunction* function = GET_ARG_OPT(1, GetFunction, nullptr);
@@ -403,7 +403,7 @@ VMValue ArrayImpl::VM_Sort(int argCount, VMValue* args, VMThread* thread) {
 }
 
 VMValue ArrayImpl::VM_Iterate(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 2);
+	VM_CHECK_ARGCOUNT(2);
 
 	ObjArray* array = thread->GetArray(args, 0);
 
@@ -421,7 +421,7 @@ VMValue ArrayImpl::VM_Iterate(int argCount, VMValue* args, VMThread* thread) {
 }
 
 VMValue ArrayImpl::VM_IteratorValue(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 2);
+	VM_CHECK_ARGCOUNT(2);
 
 	ObjArray* array = thread->GetArray(args, 0);
 	int index = thread->GetInteger(args, 1);

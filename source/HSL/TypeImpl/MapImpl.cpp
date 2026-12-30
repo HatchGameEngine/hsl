@@ -68,7 +68,7 @@ void MapImpl::Dispose(Obj* object) {
  * \ns Map
  */
 VMValue MapImpl::VM_Length(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 1);
+	VM_CHECK_ARGCOUNT(1);
 
 	ObjMap* map = thread->GetMap(args, 0);
 
@@ -82,7 +82,7 @@ VMValue MapImpl::VM_Length(int argCount, VMValue* args, VMThread* thread) {
  * \ns Map
  */
 VMValue MapImpl::VM_GetKeys(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 1);
+	VM_CHECK_ARGCOUNT(1);
 
 	ObjMap* map = thread->GetMap(args, 0);
 
@@ -102,7 +102,7 @@ VMValue MapImpl::VM_GetKeys(int argCount, VMValue* args, VMThread* thread) {
  * \ns Map
  */
 VMValue MapImpl::VM_Remove(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 2);
+	VM_CHECK_ARGCOUNT(2);
 
 	ObjMap* map = thread->GetMap(args, 0);
 	Uint32 hash = Value::Hash(args[1]);
@@ -118,7 +118,7 @@ VMValue MapImpl::VM_Remove(int argCount, VMValue* args, VMThread* thread) {
  * \ns Map
  */
 VMValue MapImpl::VM_Clear(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 1);
+	VM_CHECK_ARGCOUNT(1);
 
 	ObjMap* map = thread->GetMap(args, 0);
 
@@ -129,7 +129,7 @@ VMValue MapImpl::VM_Clear(int argCount, VMValue* args, VMThread* thread) {
 }
 
 VMValue MapImpl::VM_Iterate(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 2);
+	VM_CHECK_ARGCOUNT(2);
 
 	ObjMap* map = thread->GetMap(args, 0);
 
@@ -149,7 +149,7 @@ VMValue MapImpl::VM_Iterate(int argCount, VMValue* args, VMThread* thread) {
 }
 
 VMValue MapImpl::VM_IteratorValue(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 2);
+	VM_CHECK_ARGCOUNT(2);
 
 	ObjMap* map = thread->GetMap(args, 0);
 	int key = thread->GetInteger(args, 1);

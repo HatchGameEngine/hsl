@@ -53,7 +53,7 @@ Obj* NativeFunctionImpl::New(NativeFn function) {
  */
 VMValue NativeFunctionImpl::VM_Bind(int argCount, VMValue* args, VMThread* thread) {
 	if (argCount < 1) {
-		thread->CheckAtLeastArgCount(argCount, 1);
+		VM_CHECK_AT_LEAST_ARGCOUNT(1);
 		return NULL_VAL;
 	}
 	else if (argCount > 255) {
@@ -76,7 +76,7 @@ VMValue NativeFunctionImpl::VM_Bind(int argCount, VMValue* args, VMThread* threa
  */
 VMValue NativeFunctionImpl::VM_BindArguments(int argCount, VMValue* args, VMThread* thread) {
 	if (argCount < 1) {
-		thread->CheckAtLeastArgCount(argCount, 1);
+		VM_CHECK_AT_LEAST_ARGCOUNT(1);
 		return NULL_VAL;
 	}
 	else if (argCount > 255) {

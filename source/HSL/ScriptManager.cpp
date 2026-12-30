@@ -1239,7 +1239,7 @@ ObjString* ScriptManager::CopyString(ObjString* string) {
 
 #ifdef HSL_VM
 VMValue ScriptManager::VM_GetClass(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 1);
+	VM_CHECK_ARGCOUNT(1);
 
 	if (IS_OBJECT(args[0])) {
 		return OBJECT_VAL(AS_OBJECT(args[0])->Class);
@@ -1249,7 +1249,7 @@ VMValue ScriptManager::VM_GetClass(int argCount, VMValue* args, VMThread* thread
 }
 
 VMValue ScriptManager::VM_HasField(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 2);
+	VM_CHECK_ARGCOUNT(2);
 
 	const char* name = thread->GetString(args, 1);
 	Uint32 hash = ScriptHash::EncryptString(name);
@@ -1258,7 +1258,7 @@ VMValue ScriptManager::VM_HasField(int argCount, VMValue* args, VMThread* thread
 }
 
 VMValue ScriptManager::VM_GetField(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 2);
+	VM_CHECK_ARGCOUNT(2);
 
 	const char* name = thread->GetString(args, 1);
 	Uint32 hash = ScriptHash::EncryptString(name);
@@ -1271,7 +1271,7 @@ VMValue ScriptManager::VM_GetField(int argCount, VMValue* args, VMThread* thread
 }
 
 VMValue ScriptManager::VM_SetField(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 3);
+	VM_CHECK_ARGCOUNT(3);
 
 	const char* name = thread->GetString(args, 1);
 	Uint32 hash = ScriptHash::EncryptString(name);

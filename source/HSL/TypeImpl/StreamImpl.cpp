@@ -106,7 +106,7 @@ void StreamImpl::Dispose(Obj* object) {
  * \ns Stream
  */
 VMValue StreamImpl::VM_Close(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 1);
+	VM_CHECK_ARGCOUNT(1);
 	ObjStream* stream = thread->GetStream(args, 0);
 	if (stream->Closed) {
 		throw ScriptException("Cannot close a stream that was already closed!");
@@ -123,7 +123,7 @@ VMValue StreamImpl::VM_Close(int argCount, VMValue* args, VMThread* thread) {
  * \ns Stream
  */
 VMValue StreamImpl::VM_Seek(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 2);
+	VM_CHECK_ARGCOUNT(2);
 	ObjStream* stream = thread->GetStream(args, 0);
 	Sint64 offset = thread->GetInteger(args, 1);
 	if (stream->Closed) {
@@ -140,7 +140,7 @@ VMValue StreamImpl::VM_Seek(int argCount, VMValue* args, VMThread* thread) {
  * \ns Stream
  */
 VMValue StreamImpl::VM_SeekEnd(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 2);
+	VM_CHECK_ARGCOUNT(2);
 	ObjStream* stream = thread->GetStream(args, 0);
 	Sint64 offset = thread->GetInteger(args, 1);
 	if (stream->Closed) {
@@ -157,7 +157,7 @@ VMValue StreamImpl::VM_SeekEnd(int argCount, VMValue* args, VMThread* thread) {
  * \ns Stream
  */
 VMValue StreamImpl::VM_Skip(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 2);
+	VM_CHECK_ARGCOUNT(2);
 	ObjStream* stream = thread->GetStream(args, 0);
 	Sint64 offset = thread->GetInteger(args, 1);
 	if (stream->Closed) {
@@ -174,7 +174,7 @@ VMValue StreamImpl::VM_Skip(int argCount, VMValue* args, VMThread* thread) {
  * \ns Stream
  */
 VMValue StreamImpl::VM_Position(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 1);
+	VM_CHECK_ARGCOUNT(1);
 	ObjStream* stream = thread->GetStream(args, 0);
 	if (stream->Closed) {
 		throw ScriptException("Cannot get position of closed stream!");
@@ -189,7 +189,7 @@ VMValue StreamImpl::VM_Position(int argCount, VMValue* args, VMThread* thread) {
  * \ns Stream
  */
 VMValue StreamImpl::VM_Length(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 1);
+	VM_CHECK_ARGCOUNT(1);
 	ObjStream* stream = thread->GetStream(args, 0);
 	if (stream->Closed) {
 		throw ScriptException("Cannot get length of closed stream!");
@@ -204,7 +204,7 @@ VMValue StreamImpl::VM_Length(int argCount, VMValue* args, VMThread* thread) {
  * \ns Stream
  */
 VMValue StreamImpl::VM_ReadByte(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 1);
+	VM_CHECK_ARGCOUNT(1);
 	ObjStream* stream = thread->GetStream(args, 0);
 	CHECK_READ_STREAM;
 	return INTEGER_VAL((int)stream->StreamPtr->ReadByte());
@@ -217,7 +217,7 @@ VMValue StreamImpl::VM_ReadByte(int argCount, VMValue* args, VMThread* thread) {
  * \ns Stream
  */
 VMValue StreamImpl::VM_ReadUInt16(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 1);
+	VM_CHECK_ARGCOUNT(1);
 	ObjStream* stream = thread->GetStream(args, 0);
 	CHECK_READ_STREAM;
 	return INTEGER_VAL((int)stream->StreamPtr->ReadUInt16());
@@ -230,7 +230,7 @@ VMValue StreamImpl::VM_ReadUInt16(int argCount, VMValue* args, VMThread* thread)
  * \ns Stream
  */
 VMValue StreamImpl::VM_ReadUInt16BE(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 1);
+	VM_CHECK_ARGCOUNT(1);
 	ObjStream* stream = thread->GetStream(args, 0);
 	CHECK_READ_STREAM;
 	return INTEGER_VAL((int)stream->StreamPtr->ReadUInt16BE());
@@ -243,7 +243,7 @@ VMValue StreamImpl::VM_ReadUInt16BE(int argCount, VMValue* args, VMThread* threa
  * \ns Stream
  */
 VMValue StreamImpl::VM_ReadUInt32(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 1);
+	VM_CHECK_ARGCOUNT(1);
 	ObjStream* stream = thread->GetStream(args, 0);
 	CHECK_READ_STREAM;
 	return INTEGER_VAL((int)stream->StreamPtr->ReadUInt32());
@@ -256,7 +256,7 @@ VMValue StreamImpl::VM_ReadUInt32(int argCount, VMValue* args, VMThread* thread)
  * \ns Stream
  */
 VMValue StreamImpl::VM_ReadUInt32BE(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 1);
+	VM_CHECK_ARGCOUNT(1);
 	ObjStream* stream = thread->GetStream(args, 0);
 	CHECK_READ_STREAM;
 	return INTEGER_VAL((int)stream->StreamPtr->ReadUInt32BE());
@@ -269,7 +269,7 @@ VMValue StreamImpl::VM_ReadUInt32BE(int argCount, VMValue* args, VMThread* threa
  * \ns Stream
  */
 VMValue StreamImpl::VM_ReadUInt64(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 1);
+	VM_CHECK_ARGCOUNT(1);
 	ObjStream* stream = thread->GetStream(args, 0);
 	CHECK_READ_STREAM;
 	return INTEGER_VAL((int)stream->StreamPtr->ReadUInt64());
@@ -282,7 +282,7 @@ VMValue StreamImpl::VM_ReadUInt64(int argCount, VMValue* args, VMThread* thread)
  * \ns Stream
  */
 VMValue StreamImpl::VM_ReadInt16(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 1);
+	VM_CHECK_ARGCOUNT(1);
 	ObjStream* stream = thread->GetStream(args, 0);
 	CHECK_READ_STREAM;
 	return INTEGER_VAL((int)stream->StreamPtr->ReadInt16());
@@ -295,7 +295,7 @@ VMValue StreamImpl::VM_ReadInt16(int argCount, VMValue* args, VMThread* thread) 
  * \ns Stream
  */
 VMValue StreamImpl::VM_ReadInt16BE(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 1);
+	VM_CHECK_ARGCOUNT(1);
 	ObjStream* stream = thread->GetStream(args, 0);
 	CHECK_READ_STREAM;
 	return INTEGER_VAL((int)stream->StreamPtr->ReadInt16BE());
@@ -308,7 +308,7 @@ VMValue StreamImpl::VM_ReadInt16BE(int argCount, VMValue* args, VMThread* thread
  * \ns Stream
  */
 VMValue StreamImpl::VM_ReadInt32(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 1);
+	VM_CHECK_ARGCOUNT(1);
 	ObjStream* stream = thread->GetStream(args, 0);
 	CHECK_READ_STREAM;
 	return INTEGER_VAL((int)stream->StreamPtr->ReadInt32());
@@ -321,7 +321,7 @@ VMValue StreamImpl::VM_ReadInt32(int argCount, VMValue* args, VMThread* thread) 
  * \ns Stream
  */
 VMValue StreamImpl::VM_ReadInt32BE(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 1);
+	VM_CHECK_ARGCOUNT(1);
 	ObjStream* stream = thread->GetStream(args, 0);
 	CHECK_READ_STREAM;
 	return INTEGER_VAL((int)stream->StreamPtr->ReadInt32BE());
@@ -334,7 +334,7 @@ VMValue StreamImpl::VM_ReadInt32BE(int argCount, VMValue* args, VMThread* thread
  * \ns Stream
  */
 VMValue StreamImpl::VM_ReadInt64(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 1);
+	VM_CHECK_ARGCOUNT(1);
 	ObjStream* stream = thread->GetStream(args, 0);
 	CHECK_READ_STREAM;
 	return INTEGER_VAL((int)stream->StreamPtr->ReadInt64());
@@ -347,7 +347,7 @@ VMValue StreamImpl::VM_ReadInt64(int argCount, VMValue* args, VMThread* thread) 
  * \ns Stream
  */
 VMValue StreamImpl::VM_ReadFloat(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 1);
+	VM_CHECK_ARGCOUNT(1);
 	ObjStream* stream = thread->GetStream(args, 0);
 	CHECK_READ_STREAM;
 	return DECIMAL_VAL((float)stream->StreamPtr->ReadFloat());
@@ -360,7 +360,7 @@ VMValue StreamImpl::VM_ReadFloat(int argCount, VMValue* args, VMThread* thread) 
  * \ns Stream
  */
 VMValue StreamImpl::VM_ReadString(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 1);
+	VM_CHECK_ARGCOUNT(1);
 	ObjStream* stream = thread->GetStream(args, 0);
 	CHECK_READ_STREAM;
 	VMValue obj = NULL_VAL;
@@ -379,7 +379,7 @@ VMValue StreamImpl::VM_ReadString(int argCount, VMValue* args, VMThread* thread)
  * \ns Stream
  */
 VMValue StreamImpl::VM_ReadLine(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 1);
+	VM_CHECK_ARGCOUNT(1);
 	ObjStream* stream = thread->GetStream(args, 0);
 	CHECK_READ_STREAM;
 	VMValue obj = NULL_VAL;
@@ -398,7 +398,7 @@ VMValue StreamImpl::VM_ReadLine(int argCount, VMValue* args, VMThread* thread) {
  * \ns Stream
  */
 VMValue StreamImpl::VM_WriteByte(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 2);
+	VM_CHECK_ARGCOUNT(2);
 	ObjStream* stream = thread->GetStream(args, 0);
 	Uint8 byte = thread->GetInteger(args, 1);
 	CHECK_WRITE_STREAM;
@@ -413,7 +413,7 @@ VMValue StreamImpl::VM_WriteByte(int argCount, VMValue* args, VMThread* thread) 
  * \ns Stream
  */
 VMValue StreamImpl::VM_WriteUInt16(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 2);
+	VM_CHECK_ARGCOUNT(2);
 	ObjStream* stream = thread->GetStream(args, 0);
 	Uint16 val = thread->GetInteger(args, 1);
 	CHECK_WRITE_STREAM;
@@ -428,7 +428,7 @@ VMValue StreamImpl::VM_WriteUInt16(int argCount, VMValue* args, VMThread* thread
  * \ns Stream
  */
 VMValue StreamImpl::VM_WriteUInt16BE(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 2);
+	VM_CHECK_ARGCOUNT(2);
 	ObjStream* stream = thread->GetStream(args, 0);
 	Uint16 val = thread->GetInteger(args, 1);
 	CHECK_WRITE_STREAM;
@@ -443,7 +443,7 @@ VMValue StreamImpl::VM_WriteUInt16BE(int argCount, VMValue* args, VMThread* thre
  * \ns Stream
  */
 VMValue StreamImpl::VM_WriteUInt32(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 2);
+	VM_CHECK_ARGCOUNT(2);
 	ObjStream* stream = thread->GetStream(args, 0);
 	Uint32 val = thread->GetInteger(args, 1);
 	CHECK_WRITE_STREAM;
@@ -458,7 +458,7 @@ VMValue StreamImpl::VM_WriteUInt32(int argCount, VMValue* args, VMThread* thread
  * \ns Stream
  */
 VMValue StreamImpl::VM_WriteUInt32BE(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 2);
+	VM_CHECK_ARGCOUNT(2);
 	ObjStream* stream = thread->GetStream(args, 0);
 	Uint32 val = thread->GetInteger(args, 1);
 	CHECK_WRITE_STREAM;
@@ -473,7 +473,7 @@ VMValue StreamImpl::VM_WriteUInt32BE(int argCount, VMValue* args, VMThread* thre
  * \ns Stream
  */
 VMValue StreamImpl::VM_WriteUInt64(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 2);
+	VM_CHECK_ARGCOUNT(2);
 	ObjStream* stream = thread->GetStream(args, 0);
 	Uint64 val = thread->GetInteger(args, 1);
 	CHECK_WRITE_STREAM;
@@ -488,7 +488,7 @@ VMValue StreamImpl::VM_WriteUInt64(int argCount, VMValue* args, VMThread* thread
  * \ns Stream
  */
 VMValue StreamImpl::VM_WriteInt16(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 2);
+	VM_CHECK_ARGCOUNT(2);
 	ObjStream* stream = thread->GetStream(args, 0);
 	Sint16 val = thread->GetInteger(args, 1);
 	CHECK_WRITE_STREAM;
@@ -503,7 +503,7 @@ VMValue StreamImpl::VM_WriteInt16(int argCount, VMValue* args, VMThread* thread)
  * \ns Stream
  */
 VMValue StreamImpl::VM_WriteInt16BE(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 2);
+	VM_CHECK_ARGCOUNT(2);
 	ObjStream* stream = thread->GetStream(args, 0);
 	Sint16 val = thread->GetInteger(args, 1);
 	CHECK_WRITE_STREAM;
@@ -518,7 +518,7 @@ VMValue StreamImpl::VM_WriteInt16BE(int argCount, VMValue* args, VMThread* threa
  * \ns Stream
  */
 VMValue StreamImpl::VM_WriteInt32(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 2);
+	VM_CHECK_ARGCOUNT(2);
 	ObjStream* stream = thread->GetStream(args, 0);
 	Sint32 val = thread->GetInteger(args, 1);
 	CHECK_WRITE_STREAM;
@@ -533,7 +533,7 @@ VMValue StreamImpl::VM_WriteInt32(int argCount, VMValue* args, VMThread* thread)
  * \ns Stream
  */
 VMValue StreamImpl::VM_WriteInt32BE(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 2);
+	VM_CHECK_ARGCOUNT(2);
 	ObjStream* stream = thread->GetStream(args, 0);
 	Sint32 val = thread->GetInteger(args, 1);
 	CHECK_WRITE_STREAM;
@@ -548,7 +548,7 @@ VMValue StreamImpl::VM_WriteInt32BE(int argCount, VMValue* args, VMThread* threa
  * \ns Stream
  */
 VMValue StreamImpl::VM_WriteInt64(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 2);
+	VM_CHECK_ARGCOUNT(2);
 	ObjStream* stream = thread->GetStream(args, 0);
 	Sint64 val = thread->GetInteger(args, 1);
 	CHECK_WRITE_STREAM;
@@ -563,7 +563,7 @@ VMValue StreamImpl::VM_WriteInt64(int argCount, VMValue* args, VMThread* thread)
  * \ns Stream
  */
 VMValue StreamImpl::VM_WriteFloat(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 2);
+	VM_CHECK_ARGCOUNT(2);
 	ObjStream* stream = thread->GetStream(args, 0);
 	float val = thread->GetDecimal(args, 1);
 	CHECK_WRITE_STREAM;
@@ -578,7 +578,7 @@ VMValue StreamImpl::VM_WriteFloat(int argCount, VMValue* args, VMThread* thread)
  * \ns Stream
  */
 VMValue StreamImpl::VM_WriteString(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 2);
+	VM_CHECK_ARGCOUNT(2);
 	ObjStream* stream = thread->GetStream(args, 0);
 	char* string = thread->GetString(args, 1);
 	CHECK_WRITE_STREAM;

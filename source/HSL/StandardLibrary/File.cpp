@@ -15,7 +15,7 @@ namespace stdlib {
  * \ns File
  */
 VMValue File_Exists(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 1);
+	VM_CHECK_ARGCOUNT(1);
 	char* filePath = thread->GetString(args, 0);
 
 	bool exists = false;
@@ -35,7 +35,7 @@ VMValue File_Exists(int argCount, VMValue* args, VMThread* thread) {
  * \ns File
  */
 VMValue File_ReadAllText(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 1);
+	VM_CHECK_ARGCOUNT(1);
 	char* filePath = thread->GetString(args, 0);
 
 	Stream* stream = FileStream::New(filePath, "rb");
@@ -69,7 +69,7 @@ VMValue File_ReadAllText(int argCount, VMValue* args, VMThread* thread) {
  * \ns File
  */
 VMValue File_WriteAllText(int argCount, VMValue* args, VMThread* thread) {
-	thread->CheckArgCount(argCount, 2);
+	VM_CHECK_ARGCOUNT(2);
 
 	char* filePath = thread->GetString(args, 0);
 	ObjString* text = AS_STRING(args[1]);

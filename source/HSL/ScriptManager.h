@@ -29,6 +29,15 @@ namespace hsl {
 
 #define MAX_VM_THREADS 8
 
+#define VM_CHECK_ARGCOUNT(expects) \
+	if (!thread->CheckArgCount(argCount, expects)) { \
+		return NULL_VAL; \
+	}
+#define VM_CHECK_AT_LEAST_ARGCOUNT(expects) \
+	if (!thread->CheckAtLeastArgCount(argCount, expects)) { \
+		return NULL_VAL; \
+	}
+
 class ArrayImpl;
 class FunctionImpl;
 class InstanceImpl;

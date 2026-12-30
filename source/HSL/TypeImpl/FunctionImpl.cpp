@@ -51,7 +51,7 @@ Obj* FunctionImpl::New() {
  */
 VMValue FunctionImpl::VM_Bind(int argCount, VMValue* args, VMThread* thread) {
 	if (argCount < 1) {
-		thread->CheckAtLeastArgCount(argCount, 1);
+		VM_CHECK_AT_LEAST_ARGCOUNT(1);
 		return NULL_VAL;
 	}
 
@@ -86,7 +86,7 @@ VMValue FunctionImpl::VM_Bind(int argCount, VMValue* args, VMThread* thread) {
  */
 VMValue FunctionImpl::VM_BindArguments(int argCount, VMValue* args, VMThread* thread) {
 	if (argCount < 1) {
-		thread->CheckAtLeastArgCount(argCount, 1);
+		VM_CHECK_AT_LEAST_ARGCOUNT(1);
 		return NULL_VAL;
 	}
 
