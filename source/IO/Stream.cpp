@@ -152,38 +152,6 @@ char* Stream::ReadHeaderedString() {
 
 	return data;
 }
-Uint32 Stream::ReadCompressed(void* out) {
-#ifdef USE_ZLIB
-	Uint32 compressed_size = ReadUInt32() - 4;
-	Uint32 uncompressed_size = ReadUInt32BE();
-
-	void* buffer = MEMORY_ALLOC(compressed_size);
-	ReadBytes(buffer, compressed_size);
-
-	ZLibStream::Decompress(out, uncompressed_size, buffer, compressed_size);
-	MEMORY_FREE(buffer);
-
-	return uncompressed_size;
-#else
-	return 0;
-#endif
-}
-Uint32 Stream::ReadCompressed(void* out, size_t outSz) {
-#ifdef USE_ZLIB
-	Uint32 compressed_size = ReadUInt32() - 4;
-	ReadUInt32BE(); // uncompressed_size
-
-	void* buffer = MEMORY_ALLOC(compressed_size);
-	ReadBytes(buffer, compressed_size);
-
-	ZLibStream::Decompress(out, outSz, buffer, compressed_size);
-	MEMORY_FREE(buffer);
-
-	return (Uint32)outSz;
-#else
-	return 0;
-#endif
-}
 
 size_t Stream::WriteBytes(void* data, size_t n) {
 	return 0;

@@ -1,4 +1,5 @@
 #include <Utilities/Log.h>
+#include <Utilities/Memory.h>
 #include <Includes/Types.h>
 #include <Main.h>
 

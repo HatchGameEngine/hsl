@@ -5,8 +5,6 @@
 #include <HSL/ScriptHash.h>
 #include <HSL/OrderedHashMap.h>
 
-#include <IO/Stream.h>
-
 namespace hsl {
 
 class VMThread;
@@ -472,9 +470,24 @@ struct ObjEnum {
 		Obj Object; \
 	}
 
+struct StreamInterface {
+	size_t (*ReadBytes)(void* stream, void* data, size_t n);
+	size_t (*WriteBytes)(void* stream, void* data, size_t n);
+
+	size_t (*Position)(void* stream);
+	size_t (*Length)(void* stream);
+
+	void (*Seek)(void* stream, Sint64 offset);
+	void (*SeekEnd)(void* stream, Sint64 offset);
+	void (*Skip)(void* stream, Sint64 offset);
+
+	void (*Close)(void* stream);
+};
+
 struct ObjStream {
 	UNION_INSTANCEABLE;
-	Stream* StreamPtr;
+	StreamInterface Interface;
+	void* Data;
 	bool Writable;
 	bool Closed;
 };

@@ -32,8 +32,6 @@ public:
 	void SkipString();
 	Uint16* ReadUnicodeString();
 	char* ReadHeaderedString();
-	virtual Uint32 ReadCompressed(void* out);
-	virtual Uint32 ReadCompressed(void* out, size_t outSz);
 	virtual size_t WriteBytes(void* data, size_t n);
 	void WriteByte(Uint8 data);
 	void WriteUInt16(Uint16 data);

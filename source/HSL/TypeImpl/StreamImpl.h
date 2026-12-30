@@ -18,7 +18,7 @@ public:
 	StreamImpl(ScriptManager* manager);
 
 	static Obj* Constructor(VMThread* thread);
-	ObjStream* New(void* streamPtr, bool writable);
+	ObjStream* New(StreamInterface* interface, void* data, bool writable);
 	static void Dispose(Obj* object);
 
 #ifdef HSL_VM

@@ -73,32 +73,6 @@ size_t MemoryStream::ReadBytes(void* data, size_t n) {
 	pointer += n;
 	return n;
 }
-Uint32 MemoryStream::ReadCompressed(void* out) {
-#ifdef USE_ZLIB
-	Uint32 compressed_size = ReadUInt32() - 4;
-	Uint32 uncompressed_size = ReadUInt32BE();
-
-	ZLibStream::Decompress(out, uncompressed_size, pointer, compressed_size);
-	pointer += compressed_size;
-
-	return uncompressed_size;
-#else
-	return 0;
-#endif
-}
-Uint32 MemoryStream::ReadCompressed(void* out, size_t outSz) {
-#ifdef USE_ZLIB
-	Uint32 compressed_size = ReadUInt32() - 4;
-	ReadUInt32BE();
-
-	ZLibStream::Decompress(out, outSz, pointer, compressed_size);
-	pointer += compressed_size;
-
-	return (Uint32)outSz;
-#else
-	return 0;
-#endif
-}
 
 size_t MemoryStream::WriteBytes(void* data, size_t n) {
 	size_t pos = Position();
