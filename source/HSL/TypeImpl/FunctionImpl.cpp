@@ -55,7 +55,7 @@ VMValue FunctionImpl::VM_Bind(int argCount, VMValue* args, VMThread* thread) {
 		return NULL_VAL;
 	}
 
-	ObjFunction* function = thread->GetFunction(args, 0);
+	ObjFunction* function = VM_GET_ARG(0, GetFunction);
 
 	if (argCount > 2) {
 		if (argCount - 2 > function->Arity) {
@@ -90,7 +90,7 @@ VMValue FunctionImpl::VM_BindArguments(int argCount, VMValue* args, VMThread* th
 		return NULL_VAL;
 	}
 
-	ObjFunction* function = thread->GetFunction(args, 0);
+	ObjFunction* function = VM_GET_ARG(0, GetFunction);
 
 	if (argCount - 1 > function->Arity) {
 		thread->ThrowRuntimeError("Expected at most %d arguments, but received %d.",

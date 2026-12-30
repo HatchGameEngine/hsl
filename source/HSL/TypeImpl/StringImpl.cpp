@@ -152,7 +152,7 @@ A <b>width sub-specifier</b> is used in conjunction with the flags:<br/>\
  */
 VMValue StringImpl::VM_Format(int argCount, VMValue* args, VMThread* thread) {
 	VM_CHECK_AT_LEAST_ARGCOUNT(1);
-	char* fmtString = thread->GetString(args, 0);
+	char* fmtString = VM_GET_ARG(0, GetString);
 
 	if (fmtString && thread->Manager->Lock()) {
 		ObjString* newString;
@@ -179,8 +179,8 @@ VMValue StringImpl::VM_Format(int argCount, VMValue* args, VMThread* thread) {
  */
 VMValue StringImpl::VM_Split(int argCount, VMValue* args, VMThread* thread) {
 	VM_CHECK_ARGCOUNT(2);
-	char* string = thread->GetString(args, 0);
-	char* delimt = thread->GetString(args, 1);
+	char* string = VM_GET_ARG(0, GetString);
+	char* delimt = VM_GET_ARG(1, GetString);
 
 	if (thread->Manager->Lock()) {
 		ObjArray* array = thread->Manager->NewArray();
@@ -207,8 +207,8 @@ VMValue StringImpl::VM_Split(int argCount, VMValue* args, VMThread* thread) {
  */
 VMValue StringImpl::VM_CharAt(int argCount, VMValue* args, VMThread* thread) {
 	VM_CHECK_AT_LEAST_ARGCOUNT(2);
-	char* string = thread->GetString(args, 0);
-	int n = thread->GetInteger(args, 1);
+	char* string = VM_GET_ARG(0, GetString);
+	int n = VM_GET_ARG(1, GetInteger);
 
 	return INTEGER_VAL((Uint8)string[n]);
 }
@@ -221,8 +221,8 @@ VMValue StringImpl::VM_CharAt(int argCount, VMValue* args, VMThread* thread) {
  */
 VMValue StringImpl::VM_CodepointAt(int argCount, VMValue* args, VMThread* thread) {
 	VM_CHECK_AT_LEAST_ARGCOUNT(2);
-	char* string = thread->GetString(args, 0);
-	int n = thread->GetInteger(args, 1);
+	char* string = VM_GET_ARG(0, GetString);
+	int n = VM_GET_ARG(1, GetInteger);
 
 	if (!string || n < 0) {
 		return INTEGER_VAL(0);
@@ -247,7 +247,7 @@ VMValue StringImpl::VM_CodepointAt(int argCount, VMValue* args, VMThread* thread
  */
 VMValue StringImpl::VM_Length(int argCount, VMValue* args, VMThread* thread) {
 	VM_CHECK_ARGCOUNT(1);
-	char* string = thread->GetString(args, 0);
+	char* string = VM_GET_ARG(0, GetString);
 	return INTEGER_VAL((int)strlen(string));
 }
 /***
@@ -260,8 +260,8 @@ VMValue StringImpl::VM_Length(int argCount, VMValue* args, VMThread* thread) {
  */
 VMValue StringImpl::VM_Compare(int argCount, VMValue* args, VMThread* thread) {
 	VM_CHECK_ARGCOUNT(2);
-	char* stringA = thread->GetString(args, 0);
-	char* stringB = thread->GetString(args, 1);
+	char* stringA = VM_GET_ARG(0, GetString);
+	char* stringB = VM_GET_ARG(1, GetString);
 	return INTEGER_VAL((int)strcmp(stringA, stringB));
 }
 /***
@@ -273,8 +273,8 @@ VMValue StringImpl::VM_Compare(int argCount, VMValue* args, VMThread* thread) {
  */
 VMValue StringImpl::VM_IndexOf(int argCount, VMValue* args, VMThread* thread) {
 	VM_CHECK_ARGCOUNT(2);
-	char* string = thread->GetString(args, 0);
-	char* substring = thread->GetString(args, 1);
+	char* string = VM_GET_ARG(0, GetString);
+	char* substring = VM_GET_ARG(1, GetString);
 	char* find = strstr(string, substring);
 	if (!find) {
 		return INTEGER_VAL(-1);
@@ -290,8 +290,8 @@ VMValue StringImpl::VM_IndexOf(int argCount, VMValue* args, VMThread* thread) {
  */
 VMValue StringImpl::VM_Contains(int argCount, VMValue* args, VMThread* thread) {
 	VM_CHECK_ARGCOUNT(2);
-	char* string = thread->GetString(args, 0);
-	char* substring = thread->GetString(args, 1);
+	char* string = VM_GET_ARG(0, GetString);
+	char* substring = VM_GET_ARG(1, GetString);
 	return INTEGER_VAL((int)(!!strstr(string, substring)));
 }
 /***
@@ -304,9 +304,9 @@ VMValue StringImpl::VM_Contains(int argCount, VMValue* args, VMThread* thread) {
  */
 VMValue StringImpl::VM_Substring(int argCount, VMValue* args, VMThread* thread) {
 	VM_CHECK_ARGCOUNT(3);
-	char* string = thread->GetString(args, 0);
-	size_t index = thread->GetInteger(args, 1);
-	size_t length = thread->GetInteger(args, 2);
+	char* string = VM_GET_ARG(0, GetString);
+	size_t index = VM_GET_ARG(1, GetInteger);
+	size_t length = VM_GET_ARG(2, GetInteger);
 
 	size_t strln = strlen(string);
 	if (length > strln - index) {
@@ -328,7 +328,7 @@ VMValue StringImpl::VM_Substring(int argCount, VMValue* args, VMThread* thread) 
  */
 VMValue StringImpl::VM_ToUpperCase(int argCount, VMValue* args, VMThread* thread) {
 	VM_CHECK_ARGCOUNT(1);
-	char* string = thread->GetString(args, 0);
+	char* string = VM_GET_ARG(0, GetString);
 	if (string == nullptr) {
 		return NULL_VAL;
 	}
@@ -358,7 +358,7 @@ VMValue StringImpl::VM_ToUpperCase(int argCount, VMValue* args, VMThread* thread
  */
 VMValue StringImpl::VM_ToLowerCase(int argCount, VMValue* args, VMThread* thread) {
 	VM_CHECK_ARGCOUNT(1);
-	char* string = thread->GetString(args, 0);
+	char* string = VM_GET_ARG(0, GetString);
 	if (string == nullptr) {
 		return NULL_VAL;
 	}
@@ -386,8 +386,8 @@ VMValue StringImpl::VM_ToLowerCase(int argCount, VMValue* args, VMThread* thread
  */
 VMValue StringImpl::VM_LastIndexOf(int argCount, VMValue* args, VMThread* thread) {
 	VM_CHECK_ARGCOUNT(2);
-	char* string = thread->GetString(args, 0);
-	char* substring = thread->GetString(args, 1);
+	char* string = VM_GET_ARG(0, GetString);
+	char* substring = VM_GET_ARG(1, GetString);
 	size_t string_len = strlen(string);
 	size_t substring_len = strlen(substring);
 	if (string_len < substring_len) {
@@ -419,8 +419,8 @@ Else, the number is assumed to be in base 10.
  */
 VMValue StringImpl::VM_ParseInteger(int argCount, VMValue* args, VMThread* thread) {
 	VM_CHECK_AT_LEAST_ARGCOUNT(1);
-	char* string = thread->GetString(args, 0);
-	int radix = GET_ARG_OPT(1, GetInteger, 10);
+	char* string = VM_GET_ARG(0, GetString);
+	int radix = VM_GET_ARG_OPT(1, GetInteger, 10);
 	if (radix < 0 || radix > 36) {
 		thread->ThrowRuntimeError("Invalid radix of %d. (0 - 36)", radix);
 		return NULL_VAL;
@@ -435,7 +435,7 @@ VMValue StringImpl::VM_ParseInteger(int argCount, VMValue* args, VMThread* threa
  */
 VMValue StringImpl::VM_ParseDecimal(int argCount, VMValue* args, VMThread* thread) {
 	VM_CHECK_ARGCOUNT(1);
-	char* string = thread->GetString(args, 0);
+	char* string = VM_GET_ARG(0, GetString);
 	return DECIMAL_VAL((float)strtod(string, NULL));
 }
 /***
@@ -446,7 +446,7 @@ VMValue StringImpl::VM_ParseDecimal(int argCount, VMValue* args, VMThread* threa
  */
 VMValue StringImpl::VM_GetCodepoints(int argCount, VMValue* args, VMThread* thread) {
 	VM_CHECK_ARGCOUNT(1);
-	char* string = thread->GetString(args, 0);
+	char* string = VM_GET_ARG(0, GetString);
 
 	ObjArray* array = thread->Manager->NewArray();
 
@@ -469,7 +469,7 @@ VMValue StringImpl::VM_GetCodepoints(int argCount, VMValue* args, VMThread* thre
  */
 VMValue StringImpl::VM_FromCodepoints(int argCount, VMValue* args, VMThread* thread) {
 	VM_CHECK_ARGCOUNT(1);
-	ObjArray* array = thread->GetArray(args, 0);
+	ObjArray* array = VM_GET_ARG(0, GetArray);
 	if (!array) {
 		return NULL_VAL;
 	}

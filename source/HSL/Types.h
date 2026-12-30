@@ -492,8 +492,6 @@ struct ObjStream {
 	bool Closed;
 };
 
-#undef UNION_INSTANCEABLE
-
 const char* GetModuleName(ObjModule* module);
 
 static inline bool IsObjectType(VMValue value, ObjType type) {

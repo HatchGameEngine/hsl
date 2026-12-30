@@ -36,6 +36,10 @@ namespace hsl {
 		return NULL_VAL; \
 	}
 
+#define VM_GET_ARG(argIndex, argFunction) (thread->argFunction(args, argIndex))
+#define VM_GET_ARG_OPT(argIndex, argFunction, argDefault) \
+	(argIndex < argCount ? VM_GET_ARG(argIndex, argFunction) : argDefault)
+
 class ArrayImpl;
 class FunctionImpl;
 class InstanceImpl;

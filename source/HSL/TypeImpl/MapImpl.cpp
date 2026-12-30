@@ -70,7 +70,7 @@ void MapImpl::Dispose(Obj* object) {
 VMValue MapImpl::VM_Length(int argCount, VMValue* args, VMThread* thread) {
 	VM_CHECK_ARGCOUNT(1);
 
-	ObjMap* map = thread->GetMap(args, 0);
+	ObjMap* map = VM_GET_ARG(0, GetMap);
 
 	return INTEGER_VAL((int)map->Keys->Count());
 }
@@ -84,7 +84,7 @@ VMValue MapImpl::VM_Length(int argCount, VMValue* args, VMThread* thread) {
 VMValue MapImpl::VM_GetKeys(int argCount, VMValue* args, VMThread* thread) {
 	VM_CHECK_ARGCOUNT(1);
 
-	ObjMap* map = thread->GetMap(args, 0);
+	ObjMap* map = VM_GET_ARG(0, GetMap);
 
 	ObjArray* array = thread->Manager->NewArray();
 
@@ -104,7 +104,7 @@ VMValue MapImpl::VM_GetKeys(int argCount, VMValue* args, VMThread* thread) {
 VMValue MapImpl::VM_Remove(int argCount, VMValue* args, VMThread* thread) {
 	VM_CHECK_ARGCOUNT(2);
 
-	ObjMap* map = thread->GetMap(args, 0);
+	ObjMap* map = VM_GET_ARG(0, GetMap);
 	Uint32 hash = Value::Hash(args[1]);
 	map->Keys->Remove(hash);
 	map->Values->Remove(hash);
@@ -120,7 +120,7 @@ VMValue MapImpl::VM_Remove(int argCount, VMValue* args, VMThread* thread) {
 VMValue MapImpl::VM_Clear(int argCount, VMValue* args, VMThread* thread) {
 	VM_CHECK_ARGCOUNT(1);
 
-	ObjMap* map = thread->GetMap(args, 0);
+	ObjMap* map = VM_GET_ARG(0, GetMap);
 
 	map->Keys->Clear();
 	map->Values->Clear();
@@ -131,7 +131,7 @@ VMValue MapImpl::VM_Clear(int argCount, VMValue* args, VMThread* thread) {
 VMValue MapImpl::VM_Iterate(int argCount, VMValue* args, VMThread* thread) {
 	VM_CHECK_ARGCOUNT(2);
 
-	ObjMap* map = thread->GetMap(args, 0);
+	ObjMap* map = VM_GET_ARG(0, GetMap);
 
 	int key;
 	if (IS_NULL(args[1])) {
@@ -151,8 +151,8 @@ VMValue MapImpl::VM_Iterate(int argCount, VMValue* args, VMThread* thread) {
 VMValue MapImpl::VM_IteratorValue(int argCount, VMValue* args, VMThread* thread) {
 	VM_CHECK_ARGCOUNT(2);
 
-	ObjMap* map = thread->GetMap(args, 0);
-	int key = thread->GetInteger(args, 1);
+	ObjMap* map = VM_GET_ARG(0, GetMap);
+	int key = VM_GET_ARG(1, GetInteger);
 
 	VMValue value;
 	if (map->Values->GetIfExists(key, &value)) {

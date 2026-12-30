@@ -61,7 +61,7 @@ VMValue NativeFunctionImpl::VM_Bind(int argCount, VMValue* args, VMThread* threa
 		return NULL_VAL;
 	}
 
-	ObjNative* native = thread->GetNativeFunction(args, 0);
+	ObjNative* native = VM_GET_ARG(0, GetNativeFunction);
 	ObjBoundMethod* bound = thread->Manager->NewBoundMethod((Obj*)native, args + 1, argCount - 1);
 	bound->HasReceiver = true;
 	return OBJECT_VAL(bound);
@@ -84,7 +84,7 @@ VMValue NativeFunctionImpl::VM_BindArguments(int argCount, VMValue* args, VMThre
 		return NULL_VAL;
 	}
 
-	ObjNative* native = thread->GetNativeFunction(args, 0);
+	ObjNative* native = VM_GET_ARG(0, GetNativeFunction);
 	return OBJECT_VAL(thread->Manager->NewBoundMethod((Obj*)native, args + 1, argCount - 1));
 }
 #endif

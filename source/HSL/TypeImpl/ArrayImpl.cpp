@@ -67,7 +67,7 @@ VMValue ArrayImpl::VM_Initializer(int argCount, VMValue* args, VMThread* thread)
 	int length = 0;
 	VMValue initialValue = NULL_VAL;
 	if (argCount >= 2) {
-		length = thread->GetInteger(args, 1);
+		length = VM_GET_ARG(1, GetInteger);
 	}
 	if (argCount >= 3) {
 		initialValue = args[2];
@@ -104,7 +104,7 @@ VMValue ArrayImpl::VM_Create(int argCount, VMValue* args, VMThread* thread) {
 
 	if (thread->Manager->Lock()) {
 		ObjArray* array = thread->Manager->NewArray();
-		int length = thread->GetInteger(args, 0);
+		int length = VM_GET_ARG(0, GetInteger);
 		VMValue initialValue = NULL_VAL;
 		if (argCount == 2) {
 			initialValue = args[1];
@@ -129,7 +129,7 @@ VMValue ArrayImpl::VM_Length(int argCount, VMValue* args, VMThread* thread) {
 	VM_CHECK_ARGCOUNT(1);
 
 	if (thread->Manager->Lock()) {
-		ObjArray* array = thread->GetArray(args, 0);
+		ObjArray* array = VM_GET_ARG(0, GetArray);
 		int size = (int)array->Values->size();
 		thread->Manager->Unlock();
 		return INTEGER_VAL(size);
@@ -146,7 +146,7 @@ VMValue ArrayImpl::VM_Push(int argCount, VMValue* args, VMThread* thread) {
 	VM_CHECK_ARGCOUNT(2);
 
 	if (thread->Manager->Lock()) {
-		ObjArray* array = thread->GetArray(args, 0);
+		ObjArray* array = VM_GET_ARG(0, GetArray);
 		array->Values->push_back(args[1]);
 		thread->Manager->Unlock();
 	}
@@ -162,7 +162,7 @@ VMValue ArrayImpl::VM_Pop(int argCount, VMValue* args, VMThread* thread) {
 	VM_CHECK_ARGCOUNT(1);
 
 	if (thread->Manager->Lock()) {
-		ObjArray* array = thread->GetArray(args, 0);
+		ObjArray* array = VM_GET_ARG(0, GetArray);
 		if (array->Values->size() == 0) {
 			thread->Manager->Unlock();
 			thread->ThrowRuntimeError("Array is empty!");
@@ -186,8 +186,8 @@ VMValue ArrayImpl::VM_Insert(int argCount, VMValue* args, VMThread* thread) {
 	VM_CHECK_ARGCOUNT(3);
 
 	if (thread->Manager->Lock()) {
-		ObjArray* array = thread->GetArray(args, 0);
-		int index = thread->GetInteger(args, 1);
+		ObjArray* array = VM_GET_ARG(0, GetArray);
+		int index = VM_GET_ARG(1, GetInteger);
 		if (index < 0 || index > (int)array->Values->size()) { // Not a typo
 			thread->Manager->Unlock();
 			thread->ThrowRuntimeError("Index %d is out of bounds of array of size %d.",
@@ -210,8 +210,8 @@ VMValue ArrayImpl::VM_Erase(int argCount, VMValue* args, VMThread* thread) {
 	VM_CHECK_ARGCOUNT(2);
 
 	if (thread->Manager->Lock()) {
-		ObjArray* array = thread->GetArray(args, 0);
-		int index = thread->GetInteger(args, 1);
+		ObjArray* array = VM_GET_ARG(0, GetArray);
+		int index = VM_GET_ARG(1, GetInteger);
 		if (index < 0 || index >= (int)array->Values->size()) {
 			thread->Manager->Unlock();
 			thread->ThrowRuntimeError("Index %d is out of bounds of array of size %d.",
@@ -233,7 +233,7 @@ VMValue ArrayImpl::VM_Clear(int argCount, VMValue* args, VMThread* thread) {
 	VM_CHECK_ARGCOUNT(1);
 
 	if (thread->Manager->Lock()) {
-		ObjArray* array = thread->GetArray(args, 0);
+		ObjArray* array = VM_GET_ARG(0, GetArray);
 		array->Values->clear();
 		thread->Manager->Unlock();
 	}
@@ -248,8 +248,8 @@ VMValue ArrayImpl::VM_Clear(int argCount, VMValue* args, VMThread* thread) {
 VMValue ArrayImpl::VM_Shift(int argCount, VMValue* args, VMThread* thread) {
 	VM_CHECK_ARGCOUNT(2);
 	if (thread->Manager->Lock()) {
-		ObjArray* array = thread->GetArray(args, 0);
-		int toright = thread->GetInteger(args, 1);
+		ObjArray* array = VM_GET_ARG(0, GetArray);
+		int toright = VM_GET_ARG(1, GetInteger);
 
 		if (array->Values->size() > 1) {
 			if (toright) {
@@ -280,9 +280,9 @@ VMValue ArrayImpl::VM_Shift(int argCount, VMValue* args, VMThread* thread) {
 VMValue ArrayImpl::VM_SetAll(int argCount, VMValue* args, VMThread* thread) {
 	VM_CHECK_ARGCOUNT(4);
 	if (thread->Manager->Lock()) {
-		ObjArray* array = thread->GetArray(args, 0);
-		int startIndexArg = thread->GetInteger(args, 1);
-		int endIndexArg = thread->GetInteger(args, 2);
+		ObjArray* array = VM_GET_ARG(0, GetArray);
+		int startIndexArg = VM_GET_ARG(1, GetInteger);
+		int endIndexArg = VM_GET_ARG(2, GetInteger);
 		VMValue value = args[3];
 
 		size_t arraySize = array->Values->size();
@@ -328,9 +328,9 @@ VMValue ArrayImpl::VM_SetAll(int argCount, VMValue* args, VMThread* thread) {
 VMValue ArrayImpl::VM_Reverse(int argCount, VMValue* args, VMThread* thread) {
 	VM_CHECK_AT_LEAST_ARGCOUNT(1);
 	if (thread->Manager->Lock()) {
-		ObjArray* array = thread->GetArray(args, 0);
-		int startIndex = GET_ARG_OPT(1, GetInteger, 0);
-		int endIndex = GET_ARG_OPT(2, GetInteger, array->Values->size());
+		ObjArray* array = VM_GET_ARG(0, GetArray);
+		int startIndex = VM_GET_ARG_OPT(1, GetInteger, 0);
+		int endIndex = VM_GET_ARG_OPT(2, GetInteger, array->Values->size());
 
 		if (startIndex < 0 || startIndex >= (int)array->Values->size() ||
 			startIndex >= endIndex) {
@@ -359,8 +359,8 @@ VMValue ArrayImpl::VM_Reverse(int argCount, VMValue* args, VMThread* thread) {
 VMValue ArrayImpl::VM_Sort(int argCount, VMValue* args, VMThread* thread) {
 	VM_CHECK_AT_LEAST_ARGCOUNT(1);
 	if (thread->Manager->Lock()) {
-		ObjArray* array = thread->GetArray(args, 0);
-		ObjFunction* function = GET_ARG_OPT(1, GetFunction, nullptr);
+		ObjArray* array = VM_GET_ARG(0, GetArray);
+		ObjFunction* function = VM_GET_ARG_OPT(1, GetFunction, nullptr);
 
 		if (function) {
 			std::stable_sort(array->Values->begin(),
@@ -405,7 +405,7 @@ VMValue ArrayImpl::VM_Sort(int argCount, VMValue* args, VMThread* thread) {
 VMValue ArrayImpl::VM_Iterate(int argCount, VMValue* args, VMThread* thread) {
 	VM_CHECK_ARGCOUNT(2);
 
-	ObjArray* array = thread->GetArray(args, 0);
+	ObjArray* array = VM_GET_ARG(0, GetArray);
 
 	if (array->Values->size() && IS_NULL(args[1])) {
 		return INTEGER_VAL(0);
@@ -423,8 +423,8 @@ VMValue ArrayImpl::VM_Iterate(int argCount, VMValue* args, VMThread* thread) {
 VMValue ArrayImpl::VM_IteratorValue(int argCount, VMValue* args, VMThread* thread) {
 	VM_CHECK_ARGCOUNT(2);
 
-	ObjArray* array = thread->GetArray(args, 0);
-	int index = thread->GetInteger(args, 1);
+	ObjArray* array = VM_GET_ARG(0, GetArray);
+	int index = VM_GET_ARG(1, GetInteger);
 	if (index < 0 || (Uint32)index >= array->Values->size()) {
 		thread->ThrowRuntimeError("Index %d is out of bounds of array of size %d.",
 			index,
