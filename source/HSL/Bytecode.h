@@ -45,7 +45,7 @@ public:
 	Bytecode();
 	~Bytecode();
 	bool Read(BytecodeContainer bytecode, ScriptManager* manager, HashMap<char*>* tokens);
-	bool Read(Stream* stream, ScriptManager* manager, HashMap<char*>* tokens);
+	bool Read(Uint8* data, size_t size, ScriptManager* manager, HashMap<char*>* tokens);
 	ObjFunction* ReadChunk(Stream* stream, ScriptManager* manager, std::vector<Uint32>* functionHashes);
 	void ReadLocals(Stream* stream, std::vector<ChunkLocal>* locals, int numLocals);
 	void Write(Stream* stream, HashMap<Token>* tokenMap);

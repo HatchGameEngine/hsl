@@ -147,31 +147,41 @@ bool RunnerMain(const char* filename) {
 
 	bool succeeded = false;
 
-#ifdef HSL_COMPILER
-	bool isBytecode = false;
-
-	Uint8 magic[4];
-	stream->ReadBytes(magic, 4);
-	if (memcmp(BYTECODE_MAGIC, magic, 4) == 0) {
-		isBytecode = true;
+	size_t size = stream->Length();
+	Uint8* data = (Uint8*)MEMORY_CALLOC(size, sizeof(Uint8));
+	if (!data) {
+		Log::Print(Log::LOG_ERROR, "Out of memory reading file \"%s\"!", filename);
+		stream->Close();
+		return false;
 	}
-	stream->Seek(0);
-#endif
+
+	stream->ReadBytes(data, size);
+	stream->Close();
 
 	VMThread* thread = &GlobalScriptManager->Threads[0];
 	ObjModule* module = nullptr;
 
 #ifdef HSL_COMPILER
-	if (isBytecode)
+	if (memcmp(BYTECODE_MAGIC, data, 4) == 0)
 #endif
 	{
-		module = GlobalScriptManager->LoadBytecode(stream, filename);
+		module = GlobalScriptManager->LoadBytecode(data, size, filename);
 	}
 #ifdef HSL_COMPILER
 	else {
-		module = GlobalScriptManager->CompileScriptFromStream(thread, stream, filename);
+		char* code = (char*)MEMORY_REALLOC(data, size + 1);
+		if (!code) {
+			MEMORY_FREE(data);
+			return false;
+		}
+		code[size] = '\0';
+		data = (Uint8*)code;
+
+		module = GlobalScriptManager->CompileScript(thread, code, filename);
 	}
 #endif
+
+	MEMORY_FREE(data);
 
 #ifdef VM_DEBUG
 	if (module && GlobalScriptManager->BreakpointsEnabled) {
@@ -259,13 +269,6 @@ bool CompilerMain(const char* inputFilename, const char* outputFilename) {
 
 	Compiler::PrepareCompiling();
 
-	MemoryStream* memStream = MemoryStream::New(0x100);
-	if (!memStream) {
-		Log::Print(Log::LOG_ERROR, "Not enough memory for compiling code!");
-		MEMORY_FREE(code);
-		return false;
-	}
-
 	Compiler* compiler = new Compiler(GlobalScriptManager);
 	compiler->InREPL = false;
 	compiler->CurrentSettings = Compiler::Settings;
@@ -275,8 +278,10 @@ bool CompilerMain(const char* inputFilename, const char* outputFilename) {
 	compiler->SetupLocals();
 
 	bool didCompile = false;
+	Uint8* outputCode = nullptr;
+	size_t outputCodeLength = 0;
 	try {
-		didCompile = compiler->Compile(SourceFilename, code, memStream);
+		didCompile = compiler->Compile(SourceFilename, code, &outputCode, &outputCodeLength);
 	} catch (const CompilerErrorException& error) {
 		compiler->ShowWarnings();
 
@@ -289,7 +294,7 @@ bool CompilerMain(const char* inputFilename, const char* outputFilename) {
 	MEMORY_FREE(code);
 
 	if (!didCompile) {
-		memStream->Close();
+		MEMORY_FREE(outputCode);
 		return false;
 	}
 
@@ -303,13 +308,13 @@ bool CompilerMain(const char* inputFilename, const char* outputFilename) {
 	Stream* output = FileStream::New(outputFilename, "wb");
 	if (!output) {
 		Log::Print(Log::LOG_ERROR, "Could not open file \"%s\"!", outputFilename);
-		memStream->Close();
+		MEMORY_FREE(outputCode);
 		return false;
 	}
 
-	output->WriteBytes(memStream->pointer_start, memStream->Position());
+	output->WriteBytes(outputCode, outputCodeLength);
 	output->Close();
-	memStream->Close();
+	MEMORY_FREE(outputCode);
 
 	return true;
 }

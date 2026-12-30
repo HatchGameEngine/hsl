@@ -610,9 +610,9 @@ Bytecode* ScriptManager::ReadBytecode(BytecodeContainer bytecodeContainer) {
 
 	return bytecode;
 }
-Bytecode* ScriptManager::ReadBytecode(Stream *stream) {
+Bytecode* ScriptManager::ReadBytecode(Uint8* data, size_t size) {
 	Bytecode* bytecode = new Bytecode();
-	if (!bytecode->Read(stream, this, Tokens)) {
+	if (!bytecode->Read(data, size, this, Tokens)) {
 		delete bytecode;
 		return nullptr;
 	}
@@ -666,8 +666,8 @@ ObjModule* ScriptManager::LoadBytecode(BytecodeContainer bytecodeContainer, cons
 	}
 	return nullptr;
 }
-ObjModule* ScriptManager::LoadBytecode(Stream* stream, const char* filename) {
-	Bytecode* bytecode = ReadBytecode(stream);
+ObjModule* ScriptManager::LoadBytecode(Uint8* data, size_t size, const char* filename) {
+	Bytecode* bytecode = ReadBytecode(data, size);
 	if (bytecode) {
 		ObjModule* module = LoadBytecode(bytecode, filename);
 		delete bytecode;
@@ -693,18 +693,6 @@ bool ScriptManager::RunBytecode(VMThread* thread, Bytecode* bytecode, const char
 }
 bool ScriptManager::RunBytecode(VMThread* thread, BytecodeContainer bytecodeContainer, const char* filename) {
 	Bytecode* bytecode = ReadBytecode(bytecodeContainer);
-	if (!bytecode) {
-		return false;
-	}
-
-	bool succeeded = RunBytecode(thread, bytecode, filename, filename ? GetFilenameHash(filename) : 0);
-
-	delete bytecode;
-
-	return succeeded;
-}
-bool ScriptManager::RunBytecode(VMThread* thread, Stream* stream, const char* filename) {
-	Bytecode* bytecode = ReadBytecode(stream);
 	if (!bytecode) {
 		return false;
 	}
@@ -830,16 +818,25 @@ bool ScriptManager::LoadScript(VMThread* thread, const char* filename) {
 		return false;
 	}
 
-	bool succeeded = LoadScriptFromStream(thread, stream, filename);
+	size_t size = stream->Length();
+	char* code = (char*)MEMORY_ALLOC((size + 1) * sizeof(char));
+	if (!code) {
+		Log::Print(Log::LOG_ERROR, "Out of memory reading file \"%s\"!", filename);
+		stream->Close();
+		return false;
+	}
+	stream->ReadBytes(code, size);
 	stream->Close();
-	return succeeded;
+	code[size] = '\0';
+
+	return LoadScriptFromText(thread, code, filename);
 #else
 	return false;
 #endif
 }
 #ifdef HSL_COMPILER
-bool ScriptManager::LoadScriptFromStream(VMThread* thread, Stream* stream, const char* filename) {
-	ObjModule* module = CompileScriptFromStream(thread, stream, filename);
+bool ScriptManager::LoadScriptFromText(VMThread* thread, char* code, const char* filename) {
+	ObjModule* module = CompileScript(thread, code, filename);
 	if (!module) {
 		return false;
 	}
@@ -852,15 +849,7 @@ bool ScriptManager::LoadScriptFromStream(VMThread* thread, Stream* stream, const
 
 	return false;
 }
-ObjModule* ScriptManager::CompileScriptFromStream(VMThread* thread, Stream* stream, const char* filename) {
-	size_t size = stream->Length();
-	char* code = (char*)MEMORY_CALLOC(size + 1, sizeof(char));
-	if (!code) {
-		Log::Print(Log::LOG_ERROR, "Out of memory reading script \"%s\"!", filename);
-		return nullptr;
-	}
-	stream->ReadBytes(code, size);
-
+ObjModule* ScriptManager::CompileScript(VMThread* thread, char* code, const char* filename) {
 	ObjModule* module = nullptr;
 	try {
 		module = CompileAndLoad(thread, code, filename, Compiler::Settings);
@@ -897,18 +886,13 @@ ObjModule* ScriptManager::CompileAndLoad(VMThread* thread, const char* code, con
 }
 ObjModule* ScriptManager::CompileAndLoad(VMThread* thread, Compiler* compiler, const char* code, const char* filename) {
 	bool didCompile = false;
-
-	MemoryStream* memStream = MemoryStream::New(0x100);
-	if (!memStream) {
-		return nullptr;
-	}
+	Uint8* outputCode = nullptr;
+	size_t outputCodeLength = 0;
 
 	try {
-		didCompile = compiler->Compile(filename, code, memStream);
+		didCompile = compiler->Compile(filename, code, &outputCode, &outputCodeLength);
 	} catch (const CompilerErrorException& error) {
 		compiler->ShowWarnings();
-
-		memStream->Close();
 
 		throw error;
 	}
@@ -916,9 +900,7 @@ ObjModule* ScriptManager::CompileAndLoad(VMThread* thread, Compiler* compiler, c
 	ObjModule* module = nullptr;
 
 	if (didCompile) {
-		memStream->Seek(0);
-
-		module = LoadBytecode(memStream, filename);
+		module = LoadBytecode(outputCode, outputCodeLength, filename);
 
 #ifdef VM_DEBUG
 		if (module && BreakpointsEnabled) {
@@ -927,7 +909,7 @@ ObjModule* ScriptManager::CompileAndLoad(VMThread* thread, Compiler* compiler, c
 #endif
 	}
 
-	memStream->Close();
+	MEMORY_FREE(outputCode);
 
 	return module;
 }

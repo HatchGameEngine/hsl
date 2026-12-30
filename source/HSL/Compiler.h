@@ -109,7 +109,7 @@ private:
 	void WarnVariablesUnusedUnset();
 	Local* GetShadowedLocalVariable(Token* name, int start);
 	Local* GetShadowedModuleVariable(Token* name, int start);
-	void WriteBytecode(Stream* stream, const char* filename);
+	BytecodeContainer WriteBytecode(const char* filename);
 	Compiler* Enclosing = nullptr;
 
 public:
@@ -342,7 +342,7 @@ public:
 	void Initialize(char* name);
 	void Initialize();
 	void SetupLocals();
-	bool Compile(const char* filename, const char* source, Stream* output);
+	bool Compile(const char* filename, const char* source, Uint8** output, size_t* outputLength);
 	void ShowWarnings();
 	void Cleanup();
 	static void DeleteFunctions();

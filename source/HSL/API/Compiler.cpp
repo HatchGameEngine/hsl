@@ -3,7 +3,6 @@
 #include <HSL/Compiler.h>
 #include <HSL/ScriptManager.h>
 #include <HSL/Exceptions/CompilerErrorException.h>
-#include <IO/MemoryStream.h>
 #include <Utilities/StringUtils.h>
 
 using namespace hsl;
@@ -78,30 +77,26 @@ hsl_Result hsl_compiler_free(hsl_Compiler* compiler) {
 	return HSL_OK;
 }
 
-hsl_Result hsl_compile_internal(Compiler* compiler, const char* code, MemoryStream** stream, const char* input_filename) {
-	if (!compiler || !code || !stream) {
+hsl_Result hsl_compile(hsl_Compiler* compiler, const char* code, char** out_bytecode, size_t *out_size, const char* input_filename) {
+	Compiler* compilerPtr = (Compiler*)compiler;
+	if (!compilerPtr || !code || !out_bytecode || !out_size) {
 		return HSL_INVALID_ARGUMENT;
-	}
-
-	MemoryStream* memStream = MemoryStream::New(0x100);
-	if (!memStream) {
-		return HSL_OUT_OF_MEMORY;
 	}
 
 	Compiler::PrepareCompiling();
 
-	if (compiler->Manager->LastCompileError) {
-		MEMORY_FREE(compiler->Manager->LastCompileError);
-		compiler->Manager->LastCompileError = nullptr;
+	if (compilerPtr->Manager->LastCompileError) {
+		MEMORY_FREE(compilerPtr->Manager->LastCompileError);
+		compilerPtr->Manager->LastCompileError = nullptr;
 	}
 
 	bool didCompile = false;
 	try {
-		didCompile = compiler->Compile(input_filename, code, memStream);
+		didCompile = compilerPtr->Compile(input_filename, code, (Uint8**)out_bytecode, out_size);
 	} catch (const CompilerErrorException& error) {
-		compiler->ShowWarnings();
+		compilerPtr->ShowWarnings();
 
-		compiler->Manager->LastCompileError = StringUtils::Duplicate(error.what());
+		compilerPtr->Manager->LastCompileError = StringUtils::Duplicate(error.what());
 	}
 
 	Compiler::FinishCompiling();
@@ -109,26 +104,6 @@ hsl_Result hsl_compile_internal(Compiler* compiler, const char* code, MemoryStre
 	if (!didCompile) {
 		return HSL_COMPILE_ERROR;
 	}
-
-	*stream = memStream;
-
-	return HSL_OK;
-}
-
-hsl_Result hsl_compile(hsl_Compiler* compiler, const char* code, char** out_bytecode, size_t *out_size, const char* input_filename) {
-	MemoryStream* memStream = nullptr;
-
-	hsl_Result result = hsl_compile_internal((Compiler*)compiler, code, &memStream, input_filename);
-	if (result != HSL_OK) {
-		return result;
-	}
-
-	*out_size = memStream->Position();
-	*out_bytecode = (char*)MEMORY_ALLOC(*out_size);
-
-	memStream->Seek(0);
-	memStream->ReadBytes(*out_bytecode, *out_size);
-	memStream->Close();
 
 	return HSL_OK;
 }

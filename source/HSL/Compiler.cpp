@@ -1,11 +1,12 @@
 #include <HSL/Bytecode.h>
 #include <HSL/BytecodeDebugger.h>
 #include <HSL/Compiler.h>
+#include <HSL/Exceptions/CompilerErrorException.h>
 #include <HSL/GarbageCollector.h>
 #include <HSL/ScriptManager.h>
 #include <HSL/Value.h>
+#include <IO/MemoryStream.h>
 #include <Utilities/Log.h>
-#include <HSL/Exceptions/CompilerErrorException.h>
 #include <Utilities/StringUtils.h>
 
 #include <algorithm>
@@ -5067,7 +5068,12 @@ void Compiler::SetupLocals() {
 
 	AllLocals.push_back(*local);
 }
-void Compiler::WriteBytecode(Stream* stream, const char* filename) {
+BytecodeContainer Compiler::WriteBytecode(const char* filename) {
+	MemoryStream* stream = MemoryStream::New(0x100);
+	if (!stream) {
+		return {nullptr, 0};
+	}
+
 	Bytecode* bytecode = new Bytecode();
 
 	for (size_t i = 0; i < Compiler::Functions.size(); i++) {
@@ -5085,8 +5091,16 @@ void Compiler::WriteBytecode(Stream* stream, const char* filename) {
 	if (TokenMap) {
 		TokenMap->Clear();
 	}
+
+	stream->owns_memory = false;
+	stream->Close();
+
+	BytecodeContainer container;
+	container.Data = stream->pointer_start;
+	container.Size = stream->Length();
+	return container;
 }
-bool Compiler::Compile(const char* filename, const char* source, Stream* output) {
+bool Compiler::Compile(const char* filename, const char* source, Uint8** output, size_t* outputLength) {
 	scanner.Line = 1;
 	scanner.Start = (char*)source;
 	scanner.Current = (char*)source;
@@ -5209,7 +5223,9 @@ bool Compiler::Compile(const char* filename, const char* source, Stream* output)
 	}
 
 	if (output) {
-		WriteBytecode(output, filename);
+		BytecodeContainer container = WriteBytecode(filename);
+		*output = container.Data;
+		*outputLength = container.Size;
 	}
 
 	Cleanup();

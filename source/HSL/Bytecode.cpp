@@ -240,11 +240,17 @@ Bytecode::~Bytecode() {
 	MEMORY_FREE(SourceFilename);
 }
 
-bool Bytecode::Read(Stream* stream, ScriptManager* manager, HashMap<char*>* tokens) {
+bool Bytecode::Read(Uint8* data, size_t size, ScriptManager* manager, HashMap<char*>* tokens) {
+	MemoryStream* stream = MemoryStream::New(data, size);
+	if (!stream) {
+		return false;
+	}
+
 	Uint8 magic[4];
 	stream->ReadBytes(magic, 4);
 	if (memcmp(BYTECODE_MAGIC, magic, 4) != 0) {
 		Log::Print(Log::LOG_ERROR, "Incorrect magic!");
+		stream->Close();
 		return false;
 	}
 
@@ -252,6 +258,7 @@ bool Bytecode::Read(Stream* stream, ScriptManager* manager, HashMap<char*>* toke
 
 	if (Version > BYTECODE_VERSION) {
 		Log::Print(Log::LOG_ERROR, "Unsupported bytecode version 0x%02X!", Version);
+		stream->Close();
 		return false;
 	}
 
@@ -265,6 +272,7 @@ bool Bytecode::Read(Stream* stream, ScriptManager* manager, HashMap<char*>* toke
 	int chunkCount = stream->ReadInt32();
 	if (!chunkCount) {
 		Log::Print(Log::LOG_ERROR, "Bytecode contains no chunks!");
+		stream->Close();
 		return false;
 	}
 
@@ -319,17 +327,12 @@ bool Bytecode::Read(Stream* stream, ScriptManager* manager, HashMap<char*>* toke
 		SourceFilename = stream->ReadString();
 	}
 
+	stream->Close();
+
 	return true;
 }
 bool Bytecode::Read(BytecodeContainer bytecode, ScriptManager* manager, HashMap<char*>* tokens) {
-	MemoryStream* stream = MemoryStream::New(bytecode.Data, bytecode.Size);
-	if (!stream) {
-		return false;
-	}
-
-	bool success = Read(stream, manager, tokens);
-	stream->Close();
-	return success;
+	return Read(bytecode.Data, bytecode.Size, manager, tokens);
 }
 ObjFunction* Bytecode::ReadChunk(Stream* stream, ScriptManager* manager, std::vector<Uint32>* functionHashes) {
 	int length = stream->ReadInt32();

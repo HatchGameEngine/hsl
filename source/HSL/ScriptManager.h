@@ -8,8 +8,6 @@
 #include <HSL/Types.h>
 #include <HSL/VMThread.h>
 #include <Includes/Types.h>
-#include <IO/MemoryStream.h>
-#include <IO/Stream.h>
 
 #ifdef HSL_COMPILER
 #include <HSL/Compiler.h>
@@ -191,14 +189,13 @@ public:
 	virtual void LinkStandardLibrary();
 #ifdef HSL_VM
 	Bytecode* ReadBytecode(BytecodeContainer bytecodeContainer);
-	Bytecode* ReadBytecode(Stream* stream);
+	Bytecode* ReadBytecode(Uint8* data, size_t size);
 	ObjModule* LoadBytecode(Bytecode* bytecode, const char* filename, Uint32 filenameHash);
 	ObjModule* LoadBytecode(Bytecode* bytecode, const char* filename);
 	ObjModule* LoadBytecode(BytecodeContainer bytecodeContainer, const char* filename);
-	ObjModule* LoadBytecode(Stream* stream, const char* filename);
+	ObjModule* LoadBytecode(Uint8* data, size_t size, const char* filename);
 	bool RunBytecode(VMThread* thread, Bytecode* bytecode, const char* filename, Uint32 filenameHash);
 	bool RunBytecode(VMThread* thread, BytecodeContainer bytecodeContainer, const char* filename);
-	bool RunBytecode(VMThread* thread, Stream* stream, const char* filename);
 #ifdef VM_DEBUG
 	void AddModuleBreakpoints(VMThread* thread, ObjModule* module);
 #endif
@@ -211,8 +208,8 @@ public:
 	bool IsStandardLibraryClass(const char* className);
 	virtual bool LoadScript(VMThread* thread, const char* filename);
 #ifdef HSL_COMPILER
-	bool LoadScriptFromStream(VMThread* thread, Stream* stream, const char* filename);
-	ObjModule* CompileScriptFromStream(VMThread* thread, Stream* stream, const char* filename);
+	bool LoadScriptFromText(VMThread* thread, char* code, const char* filename);
+	ObjModule* CompileScript(VMThread* thread, char* code, const char* filename);
 	ObjModule* CompileAndLoad(VMThread* thread, const char* code, const char* filename, CompilerSettings settings);
 	ObjModule* CompileAndLoad(VMThread* thread, Compiler* compiler, const char* code, const char* filename);
 #endif

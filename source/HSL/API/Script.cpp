@@ -6,7 +6,6 @@
 using namespace hsl;
 
 hsl_Module* hsl_load_script(hsl_Context* context, const char* code, hsl_CompilerSettings* settings, const char* input_filename) {
-	MemoryStream* memStream = nullptr;
 	ObjModule* loadedModule = nullptr;
 	hsl_Compiler* compiler = hsl_compiler_new(context);
 	if (!compiler) {
@@ -17,17 +16,18 @@ hsl_Module* hsl_load_script(hsl_Context* context, const char* code, hsl_Compiler
 		hsl_compiler_set_settings(compiler, settings);
 	}
 
-	Compiler* compilerPtr = (Compiler*)compiler;
-	hsl_Result result = hsl_compile_internal(compilerPtr, code, &memStream, input_filename);
+	char* outputCode = nullptr;
+	size_t outputCodeLength = 0;
+
+	hsl_Result result = hsl_compile(compiler, code, &outputCode, &outputCodeLength, input_filename);
 	if (result != HSL_OK) {
 		hsl_compiler_free(compiler);
 		return nullptr;
 	}
 
-	memStream->Seek(0);
-	loadedModule = compilerPtr->Manager->LoadBytecode(memStream, input_filename);
-	memStream->Close();
+	loadedModule = ((Compiler*)compiler)->Manager->LoadBytecode((Uint8*)outputCode, outputCodeLength, input_filename);
 
+	MEMORY_FREE(outputCode);
 	hsl_compiler_free(compiler);
 
 	return (hsl_Module*)loadedModule;
@@ -39,14 +39,7 @@ hsl_Module* hsl_load_bytecode(hsl_Context* context, char* code, size_t size, con
 		return nullptr;
 	}
 
-	MemoryStream* memStream = MemoryStream::New(code, size);
-	if (!memStream) {
-		return nullptr;
-	}
-
-	ObjModule* loadedModule = manager->LoadBytecode(memStream, input_filename);
-	memStream->Close();
-
+	ObjModule* loadedModule = manager->LoadBytecode((Uint8*)code, size, input_filename);
 	return (hsl_Module*)loadedModule;
 }
 
