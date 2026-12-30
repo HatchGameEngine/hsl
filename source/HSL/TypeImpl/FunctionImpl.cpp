@@ -15,10 +15,8 @@ FunctionImpl::FunctionImpl(ScriptManager* manager) {
 	Class->NewFn = Constructor;
 
 #ifdef HSL_VM
-	Manager->DefineNative(Class, "Bind", VM_Bind);
-	Manager->DefineNative(Class, "bind", VM_Bind);
-	Manager->DefineNative(Class, "BindArguments", VM_BindArguments);
-	Manager->DefineNative(Class, "bindArguments", VM_BindArguments);
+	TYPEIMPL_DEF_NATIVE_WITH_ALIAS(Bind, bind);
+	TYPEIMPL_DEF_NATIVE_WITH_ALIAS(BindArguments, bindArguments);
 #endif
 
 	RegisterClass();

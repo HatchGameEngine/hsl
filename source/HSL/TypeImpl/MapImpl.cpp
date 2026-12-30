@@ -16,14 +16,11 @@ MapImpl::MapImpl(ScriptManager* manager) {
 	Class->NewFn = Constructor;
 
 #ifdef HSL_VM
-	Manager->DefineNative(Class, "Length", MapImpl::VM_Length);
-	Manager->DefineNative(Class, "GetKeys", MapImpl::VM_GetKeys);
-	Manager->DefineNative(Class, "keys", VM_GetKeys);
-	Manager->DefineNative(Class, "Remove", VM_Remove);
-	Manager->DefineNative(Class, "remove", VM_Remove);
-	Manager->DefineNative(Class, "Clear", VM_Clear);
-	Manager->DefineNative(Class, "iterate", VM_Iterate);
-	Manager->DefineNative(Class, "iteratorValue", VM_IteratorValue);
+	TYPEIMPL_DEF_NATIVE(Length);
+	TYPEIMPL_DEF_NATIVE_WITH_ALIAS(GetKeys, keys);
+	TYPEIMPL_DEF_NATIVE_WITH_ALIAS(Remove, remove);
+	TYPEIMPL_DEF_NATIVE(Clear);
+	TYPEIMPL_DEF_ITERATORS();
 #endif
 
 	RegisterClass();

@@ -18,19 +18,18 @@ ArrayImpl::ArrayImpl(ScriptManager* manager) {
 #ifdef HSL_VM
 	Class->Initializer = OBJECT_VAL(manager->NewNative(VM_Initializer));
 
-	Manager->DefineNative(Class, "Create", VM_Create);
-	Manager->DefineNative(Class, "Length", VM_Length);
-	Manager->DefineNative(Class, "Push", VM_Push);
-	Manager->DefineNative(Class, "Pop", VM_Pop);
-	Manager->DefineNative(Class, "Insert", VM_Insert);
-	Manager->DefineNative(Class, "Erase", VM_Erase);
-	Manager->DefineNative(Class, "Clear", VM_Clear);
-	Manager->DefineNative(Class, "Shift", VM_Shift);
-	Manager->DefineNative(Class, "SetAll", VM_SetAll);
-	Manager->DefineNative(Class, "Reverse", VM_Reverse);
-	Manager->DefineNative(Class, "Sort", VM_Sort);
-	Manager->DefineNative(Class, "iterate", VM_Iterate);
-	Manager->DefineNative(Class, "iteratorValue", VM_IteratorValue);
+	TYPEIMPL_DEF_NATIVE(Create);
+	TYPEIMPL_DEF_NATIVE(Length);
+	TYPEIMPL_DEF_NATIVE(Push);
+	TYPEIMPL_DEF_NATIVE(Pop);
+	TYPEIMPL_DEF_NATIVE(Insert);
+	TYPEIMPL_DEF_NATIVE(Erase);
+	TYPEIMPL_DEF_NATIVE(Clear);
+	TYPEIMPL_DEF_NATIVE(Shift);
+	TYPEIMPL_DEF_NATIVE(SetAll);
+	TYPEIMPL_DEF_NATIVE(Reverse);
+	TYPEIMPL_DEF_NATIVE(Sort);
+	TYPEIMPL_DEF_ITERATORS();
 #endif
 
 	RegisterClass();

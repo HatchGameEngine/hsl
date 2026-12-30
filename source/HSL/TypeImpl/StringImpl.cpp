@@ -29,23 +29,23 @@ StringImpl::StringImpl(ScriptManager* manager) {
 	Class->ElementGet = VM_ElementGet;
 
 #ifdef HAVE_NANOPRINTF
-	Manager->DefineNative(Class, "Format", VM_Format);
+	TYPEIMPL_DEF_NATIVE(Format);
 #endif
-	Manager->DefineNative(Class, "Split", VM_Split);
-	Manager->DefineNative(Class, "CharAt", VM_CharAt);
-	Manager->DefineNative(Class, "CodepointAt", VM_CodepointAt);
-	Manager->DefineNative(Class, "Length", VM_Length);
-	Manager->DefineNative(Class, "Compare", VM_Compare);
-	Manager->DefineNative(Class, "IndexOf", VM_IndexOf);
-	Manager->DefineNative(Class, "Contains", VM_Contains);
-	Manager->DefineNative(Class, "Substring", VM_Substring);
-	Manager->DefineNative(Class, "ToUpperCase", VM_ToUpperCase);
-	Manager->DefineNative(Class, "ToLowerCase", VM_ToLowerCase);
-	Manager->DefineNative(Class, "LastIndexOf", VM_LastIndexOf);
-	Manager->DefineNative(Class, "ParseInteger", VM_ParseInteger);
-	Manager->DefineNative(Class, "ParseDecimal", VM_ParseDecimal);
-	Manager->DefineNative(Class, "GetCodepoints", VM_GetCodepoints);
-	Manager->DefineNative(Class, "FromCodepoints", VM_FromCodepoints);
+	TYPEIMPL_DEF_NATIVE(Split);
+	TYPEIMPL_DEF_NATIVE(CharAt);
+	TYPEIMPL_DEF_NATIVE(CodepointAt);
+	TYPEIMPL_DEF_NATIVE(Length);
+	TYPEIMPL_DEF_NATIVE(Compare);
+	TYPEIMPL_DEF_NATIVE(IndexOf);
+	TYPEIMPL_DEF_NATIVE(Contains);
+	TYPEIMPL_DEF_NATIVE(Substring);
+	TYPEIMPL_DEF_NATIVE(ToUpperCase);
+	TYPEIMPL_DEF_NATIVE(ToLowerCase);
+	TYPEIMPL_DEF_NATIVE(LastIndexOf);
+	TYPEIMPL_DEF_NATIVE(ParseInteger);
+	TYPEIMPL_DEF_NATIVE(ParseDecimal);
+	TYPEIMPL_DEF_NATIVE(GetCodepoints);
+	TYPEIMPL_DEF_NATIVE(FromCodepoints);
 #endif
 
 	RegisterClass();

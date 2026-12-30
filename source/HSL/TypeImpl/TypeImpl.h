@@ -6,7 +6,14 @@
 
 namespace hsl {
 
-#define TYPEIMPL_DEF_NATIVE(methodName) Manager->DefineNative(Class, #methodName, VM##_##methodName)
+#define TYPEIMPL_DEF_NATIVE(methodName) \
+	Manager->DefineNative(Class, #methodName, VM##_##methodName)
+#define TYPEIMPL_DEF_NATIVE_WITH_ALIAS(methodName, alias) \
+	Manager->DefineNative(Class, #methodName, VM##_##methodName); \
+	Manager->DefineNative(Class, #alias, VM##_##methodName)
+#define TYPEIMPL_DEF_ITERATORS(methodName) \
+	Manager->DefineNative(Class, "iterate", VM_Iterate); \
+	Manager->DefineNative(Class, "iteratorValue", VM_IteratorValue)
 
 class ScriptManager;
 
